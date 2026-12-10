@@ -1,0 +1,235 @@
+{
+ "about": "Models Splatweave downloads. Every file: exact source and revision, size, SHA-256. Checked by splatweave/models.py (validate, restricted). Regenerate entries with `splatweave models pin REPO REVISION FILE...`.",
+ "models": [
+  {
+   "id": "wan2.1-vace-14b-q6_k",
+   "name": "Wan 2.1 VACE 14B, GGUF Q6_K (QuantStack)",
+   "for": "The video model that draws the object from new directions. 14B parameters at 6 bits, streamed block by block, so it runs on a 6 GB card. It also draws the first picture of a project made from words (one frame, from the text alone).",
+   "source": {
+    "kind": "huggingface",
+    "repo": "QuantStack/Wan2.1_14B_VACE-GGUF",
+    "revision": "18432c8dcafd3170bc92ba933510b3bad440f3fe"
+   },
+   "licence": {
+    "spdx": "apache-2.0",
+    "name": "Apache License 2.0",
+    "url": "https://huggingface.co/QuantStack/Wan2.1_14B_VACE-GGUF/blob/18432c8dcafd3170bc92ba933510b3bad440f3fe/README.md",
+    "note": "Quantised from Wan-AI/Wan2.1-VACE-14B (Apache-2.0); the GGUF repository states Apache-2.0 in its card."
+   },
+   "gated": false,
+   "default": true,
+   "vram_gb": 6,
+   "files": [
+    {
+     "path": "Wan2.1_14B_VACE-Q6_K.gguf",
+     "size": 14522587040,
+     "sha256": "2d7b6937bfebaad58de5c6c418e9efbaa8686caaf4946718bf416752ccd7e751"
+    }
+   ]
+  },
+  {
+   "id": "wan2.1-vace-base",
+   "name": "Wan 2.1 VACE: text encoder (UMT5-XXL), tokenizer, VAE, scheduler",
+   "for": "The parts around the video model: the UMT5-XXL text encoder (read in pieces on the GPU), its tokenizer, the VAE that turns latents into pictures, and the scheduler settings. Taken from the 1.3B release, without its 1.3B transformer.",
+   "source": {
+    "kind": "huggingface",
+    "repo": "Wan-AI/Wan2.1-VACE-1.3B-diffusers",
+    "revision": "ec4d2cb062b548996b179d493fdd05340de702a1"
+   },
+   "licence": {
+    "spdx": "apache-2.0",
+    "name": "Apache License 2.0",
+    "url": "https://huggingface.co/Wan-AI/Wan2.1-VACE-1.3B-diffusers/blob/ec4d2cb062b548996b179d493fdd05340de702a1/README.md"
+   },
+   "gated": false,
+   "default": true,
+   "vram_gb": 2,
+   "files": [
+    {
+     "path": "model_index.json",
+     "size": 408,
+     "sha256": "078a0c056f61edae212c2e7e78fcb061e48a9bc886c08fb245bf5e165e371ea2"
+    },
+    {
+     "path": "scheduler/scheduler_config.json",
+     "size": 751,
+     "sha256": "070dc020808eec985634b83015c1596425c264d8fa80afe22aa1e02e9e903e6c"
+    },
+    {
+     "path": "text_encoder/config.json",
+     "size": 850,
+     "sha256": "6de5b5703cea483f528659de1e9f3b81955833a027b2a785d3c0f17dc07a938c"
+    },
+    {
+     "path": "text_encoder/model.safetensors.index.json",
+     "size": 22476,
+     "sha256": "31c4c7bcce679eaa0dd4667462394ddb013dc2f748e0bffc893dc9146a320dab"
+    },
+    {
+     "path": "text_encoder/model-00001-of-00003.safetensors",
+     "size": 4935812536,
+     "sha256": "a8e861969c7433e707cc5a74065d795d36cca07ec96eb6763eb4083df7248f58",
+     "quantize": "q8_0"
+    },
+    {
+     "path": "text_encoder/model-00002-of-00003.safetensors",
+     "size": 4983103192,
+     "sha256": "d57d948ece4837d850b7a859a4415121d57cacf8b9ee1d4db200c67f592902d7",
+     "quantize": "q8_0"
+    },
+    {
+     "path": "text_encoder/model-00003-of-00003.safetensors",
+     "size": 1442935480,
+     "sha256": "0da9ee284e21d1406df708788db1d502d95d75f69faa25cd26151bf8829b7c5f",
+     "quantize": "q8_0"
+    },
+    {
+     "path": "tokenizer/special_tokens_map.json",
+     "size": 7079,
+     "sha256": "456b58fd240a06c743a7c2cf8008bec501240d68ebd1fc4018ea569505fea270"
+    },
+    {
+     "path": "tokenizer/spiece.model",
+     "size": 4548313,
+     "sha256": "e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458"
+    },
+    {
+     "path": "tokenizer/tokenizer.json",
+     "size": 16837459,
+     "sha256": "20a46ac256746594ed7e1e3ef733b83fbc5a6f0922aa7480eda961743de080ef"
+    },
+    {
+     "path": "tokenizer/tokenizer_config.json",
+     "size": 61786,
+     "sha256": "89bef11d01c80a229079666dd470d536aba87b8eaa00b51cc481ba625be59269"
+    },
+    {
+     "path": "vae/config.json",
+     "size": 724,
+     "sha256": "7a3afcf422b9a9d63e0b6ca7e0d3b5193220a61f5b203bb8417900bc090705e8"
+    },
+    {
+     "path": "vae/diffusion_pytorch_model.safetensors",
+     "size": 507591892,
+     "sha256": "d6e524b3fffede1787a74e81b30976dce5400c4439ba64222168e607ed19e793"
+    }
+   ]
+  },
+  {
+   "id": "lightx2v-wan2.1-t2v-14b-lora",
+   "name": "lightx2v step-distill LoRA for Wan 2.1 14B (rank 64)",
+   "for": "Lets the video model draw a clip in 4 steps instead of 20 or more (the \"fast\" quality). Merged into each block as it is loaded.",
+   "source": {
+    "kind": "huggingface",
+    "repo": "lightx2v/Wan2.1-T2V-14B-StepDistill-CfgDistill-Lightx2v",
+    "revision": "f683105866bf9afe574cb2dea6069c7f3d003e54"
+   },
+   "licence": {
+    "spdx": "apache-2.0",
+    "name": "Apache License 2.0",
+    "url": "https://huggingface.co/lightx2v/Wan2.1-T2V-14B-StepDistill-CfgDistill-Lightx2v/blob/f683105866bf9afe574cb2dea6069c7f3d003e54/LICENSE.txt"
+   },
+   "gated": false,
+   "default": true,
+   "vram_gb": 0,
+   "files": [
+    {
+     "path": "loras/Wan21_T2V_14B_lightx2v_cfg_step_distill_lora_rank64.safetensors",
+     "size": 631344264,
+     "sha256": "1c918df9eaa102766d8f99104209ce55fe7a892278a667a63d721c5d1c18efb1"
+    }
+   ]
+  },
+  {
+   "id": "u2net",
+   "name": "U-2-Net (as packaged by rembg)",
+   "for": "Cuts the object out of its background, in the picture you give and in every view drawn.",
+   "source": {
+    "kind": "url"
+   },
+   "licence": {
+    "spdx": "apache-2.0",
+    "name": "Apache License 2.0",
+    "url": "https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE",
+    "note": "Weights by the U-2-Net authors (Apache-2.0), served from the rembg project's release (rembg is MIT). Checked against the MD5 rembg itself pins."
+   },
+   "gated": false,
+   "default": true,
+   "vram_gb": 0,
+   "files": [
+    {
+     "path": "u2net.onnx",
+     "size": 175997641,
+     "sha256": "8d10d2f3bb75ae3b6d527c77944fc5e7dcd94b29809d47a739a7a728a912b491",
+     "url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx"
+    }
+   ]
+  },
+  {
+   "id": "triposg",
+   "name": "TripoSG (VAST-AI), image to 3D shape",
+   "for": "Optional guide shape (image to 3D): a closed shape from the cut-out picture, used only to place the cameras. Not needed: the default guide shape needs no model and --shape none uses none. The runner does not call it yet (it needs the TripoSG code from github.com/VAST-AI-Research/TripoSG installed beside it).",
+   "source": {
+    "kind": "huggingface",
+    "repo": "VAST-AI/TripoSG",
+    "revision": "2c1c516d22d58db486a058d98d31bb6177344e06"
+   },
+   "licence": {
+    "spdx": "mit",
+    "name": "MIT License",
+    "url": "https://github.com/VAST-AI-Research/TripoSG/blob/main/LICENSE",
+    "note": "The model card at this revision states MIT; the repository has no licence file, the code repository holds the MIT text. Bundles a DINOv2 image encoder (Meta, Apache-2.0)."
+   },
+   "gated": false,
+   "default": false,
+   "vram_gb": 6,
+   "files": [
+    {
+     "path": "model_index.json",
+     "size": 525,
+     "sha256": "750af638d10fc67a5f43d19ef0a0d1d3d446174e24b73bddd0a49226016c80c2"
+    },
+    {
+     "path": "feature_extractor_dinov2/preprocessor_config.json",
+     "size": 436,
+     "sha256": "14e780d86fa1861f8751f868d7f45425b5feb55c38ca26f152ca5097ab30f828"
+    },
+    {
+     "path": "image_encoder_dinov2/config.json",
+     "size": 1104,
+     "sha256": "8ed81b0d5ffd2c8b2cecd7dc1326d3eefa409bc9d525537b6b2a3c70a992fd02"
+    },
+    {
+     "path": "image_encoder_dinov2/model.safetensors",
+     "size": 1217522888,
+     "sha256": "399fba97a95f22c36834418bc69373364a99af3a1153da1c0fb31db567c92e23"
+    },
+    {
+     "path": "scheduler/scheduler_config.json",
+     "size": 158,
+     "sha256": "ea7c9b4d502dcaba97cd85291cfd7dbd3c6c82cbc4c775af5c6d9224864279c9"
+    },
+    {
+     "path": "transformer/config.json",
+     "size": 191,
+     "sha256": "54ad779e68f9bc7303122cdf291f6db48dec7c67e41d28c05ac359daf914128a"
+    },
+    {
+     "path": "transformer/diffusion_pytorch_model.safetensors",
+     "size": 5758280104,
+     "sha256": "9192b5923f7b605b394192809aa2ceb73bf0f4009674d8e3b999b45bb97d4bf2"
+    },
+    {
+     "path": "vae/config.json",
+     "size": 335,
+     "sha256": "2fb6ba9b364d42c9681879dca0f7edcb978f2db974a1ca4b15d28f9b15a5baed"
+    },
+    {
+     "path": "vae/diffusion_pytorch_model.safetensors",
+     "size": 970685468,
+     "sha256": "a2e667c24927a5a35e5f19fcb4c75890e9399aa966b6db8131d7df733a750c8b"
+    }
+   ]
+  }
+ ]
+}

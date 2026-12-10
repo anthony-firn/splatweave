@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Splatweave planner: which views to make, in what order — Anthony Firn</title>
+  <meta name="description" content="Plan the cameras and clips for a 3D object drawn by a video model: an even sphere of views, smooth walks, growth from one picture and cross-linking, compared in a labeled toy model. Rust and WebAssembly.">
+  <link rel="canonical" href="https://www.evolvetech.dev/play/splatweave/planner/">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#06080d">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f6fa">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <script src="/assets/v2/theme.js"></script>
+  <link rel="stylesheet" href="/assets/v2/style.css">
+  <link rel="stylesheet" href="/assets/v2/demo.css">
+  <link rel="stylesheet" href="planner.css">
+  <script type="module" src="planner.js"></script>
+  <link rel="stylesheet" href="/assets/v2/legal.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="demo-header"><div class="shell">
+    <a class="brand" href="/" aria-label="Anthony Firn, home"><span class="monogram" aria-hidden="true">AF</span><span><strong>Anthony Firn</strong><small>EvolveTech</small></span></a>
+    <nav class="nav" aria-label="Primary"><a href="/#work">All work</a><a href="/play/splatweave/">Splatweave</a><a class="nav-cta" href="/projects/splatweave/">About the project</a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav>
+  </div></header>
+  <main id="main" class="shell demo-main">
+    <p class="label">Splatweave · View planner · Rust + WebAssembly</p>
+    <h1>Which views to make, and in what order<span>.</span></h1>
+    <p class="lede">A video model can draw an object from all sides, starting from one picture. Views drawn in separate clips disagree in detail, so each view has to share clips with its neighbors. This planner lays the cameras over a sphere and chooses the clips, then plays them back one at a time.</p>
+    <p id="status" class="status-line" role="status">Loading the planner (about 190 kB)…</p>
+    <noscript><p>The planner needs JavaScript and WebAssembly. The <a href="/projects/splatweave/">case study</a> describes the same plan in words.</p></noscript>
+
+    <section class="experiment" aria-labelledby="plan-title">
+      <div class="plot-panel">
+        <div class="panel-top"><p class="label">Cameras round one object</p><span class="tag" id="step-tag">no clips yet</span></div>
+        <div class="pl-stage">
+          <canvas id="view" width="960" height="720" tabindex="0" aria-describedby="clip-line" aria-label="A sphere of camera positions around a simple object. Drag, or use the arrow keys, to turn it."></canvas>
+          <p class="pl-nogl" id="nogl" hidden>This browser has no WebGL2, so the sphere cannot be drawn. The numbers and charts below still work.</p>
+        </div>
+        <div class="pl-play" role="group" aria-label="Playback">
+          <button class="btn" id="back" type="button" aria-label="Previous clip">‹</button>
+          <button class="btn primary" id="play" type="button" aria-pressed="false">Play</button>
+          <button class="btn" id="next" type="button" aria-label="Next clip">›</button>
+          <label class="pl-scrub">Clip <output id="step-out" for="step">0</output><input id="step" type="range" min="0" max="0" value="0"></label>
+          <label class="pl-speed">Speed<select id="speed"><option value="3">3 clips a second</option><option value="10" selected>10 a second</option><option value="40">40 a second</option></select></label>
+        </div>
+        <p class="pl-clip" id="clip-line" aria-live="polite">The first clip starts on the root picture.</p>
+        <div class="legend pl-legend">
+          <span><i class="pl-ramp" id="ramp"></i><span id="ramp-label">Clips from the root picture, few to many</span></span>
+          <span><i class="dot pl-root"></i>Root picture</span>
+          <span><i class="dot pl-unmade"></i>Not made yet</span>
+          <span><i class="pl-diamond"></i>Node added in a hole or at a crossing</span>
+          <span><i class="pl-line pl-grow"></i>Walked by a growing clip</span>
+          <span><i class="pl-line pl-cross"></i>Walked by a cross-referencing clip</span>
+          <span><i class="pl-line pl-idle"></i>Not walked</span>
+          <span><i class="pl-line pl-cut"></i>Not walkable: the picture would roll too far</span>
+          <span><i class="pl-ring"></i>Held in this clip</span>
+          <span><i class="dot pl-now"></i>Made in this clip</span>
+        </div>
+        <div class="pl-controls">
+        <label class="pl-color">Object<select id="shape"></select></label>
+        <label class="pl-color">Color views by<select id="color-by"><option value="depth" selected>clips from the root picture</option><option value="mark">the toy's disagreement mark</option></select></label>
+        <label class="pl-turn"><input type="checkbox" id="spin"> Turn the sphere slowly</label>
+        </div>
+        <dl class="pl-metrics" id="metrics"></dl>
+      </div>
+      <div class="settings">
+        <h2 id="plan-title">The plan</h2>
+        <p>Change a setting and the whole weave is planned again in your browser.</p>
+        <label>Views on the sphere <output id="views-out" for="views">240</output><input id="views" type="range" min="120" max="560" step="20" value="240"></label>
+        <p class="hint">The reference run used 560, which takes several seconds to plan here.</p>
+        <label>Link angle <output id="link-out" for="link">1.45 × spacing</output><input id="link" type="range" min="1.2" max="2" step="0.05" value="1.45"></label>
+        <label>Sharpest turn in a walk <output id="turn-out" for="turn">50°</output><input id="turn" type="range" min="20" max="90" step="5" value="50"></label>
+        <label>Roll limit between views <output id="roll-out" for="roll">22°</output><input id="roll" type="range" min="5" max="60" step="1" value="22"></label>
+        <label>Drawn views land off their place by <output id="place-out" for="place">1.5°</output><input id="place" type="range" min="0" max="3" step="0.25" value="1.5"></label>
+        <p class="hint">The reference run's views landed mostly 1 to 3 degrees from where they were asked for. At 0, no holes open.</p>
+        <label>Growth order<select id="order"><option value="0" selected>Root first (the reference run)</option><option value="1">Coverage first (this lab's own simple version)</option></select></label>
+        <label>Cross-referencing<select id="cross"><option value="0">Growing clips only</option><option value="1">Cross-linking clips</option><option value="2" selected>Cross-linking and repair (the reference run)</option></select></label>
+        <label>Remade views start from<select id="start"><option value="0">Nothing: fresh noise</option><option value="1" selected>The view as it is, noise 0.72</option><option value="2">A render of the shared object, noise 0.72</option></select></label>
+        <div class="pl-pair">
+          <label>Seed<input id="seed" type="number" min="1" max="9999" step="1" value="1"></label>
+          <label>Minutes a clip<input id="minutes" type="number" min="1" max="600" step="1" value="13"></label>
+        </div>
+        <p class="hint">13 minutes: the 4-step shortcut the reference run used. 81: twenty guided steps, which drew sharper views.</p>
+      </div>
+    </section>
+
+    <section class="pl-compare" aria-labelledby="compare-title">
+      <div class="pl-compare-head">
+        <h2 id="compare-title">What cross-referencing and growth order change, in a toy</h2>
+        <p id="compare-note">Three schedules on the plan above. They share every setting except the growth order and the cross-referencing. After a schedule finishes, its line carries on dotted: its views no longer change.</p>
+        <div class="legend pl-series" id="series-legend"></div>
+      </div>
+      <div class="pl-charts" id="charts"></div>
+      <p class="pl-finding" id="finding" aria-live="polite">Comparing schedules…</p>
+      <details class="pl-table"><summary>The same results as a table</summary><div id="table"></div></details>
+    </section>
+
+    <div class="method">
+      <div>
+        <p><strong>The plan follows the reference run</strong>, one full weave made with a video model under these rules; its numbers are quoted on this page. Cameras are laid out by the golden angle over the whole sphere, under the object too, then pushed apart until they sit evenly. Views closer than the link angle are linked. A clip is a smooth walk along links with a limit on its sharpest turn: 17 frames that carry 5 views, with three frames between views to keep motion blur down. Those in-between frames are thrown away, because no other clip ever checks them.</p>
+        <p>Near the poles a camera that keeps the world's up turns against its neighbors, so no clip walks a link along which the picture would roll more than the limit. Where drawn views leave a hole, or two links cross, a node is added, but only where two straight paths can pass through it: a view that one clip alone could reach would never be checked against another. At 560 views this code gives the reference run's numbers: 1,686 links, 74 of them too rolled to walk, every view still reached. The object in the middle only shows scale: the plan is the same for any object.</p>
+      </div>
+      <div>
+        <p><strong>The generator here is a toy.</strong> Each view carries three numbers that stand for how its details came out; the root picture's are zero. A clip draws its new views as one random walk along its path, pinned to its given views. Farther from a given view, the details wander more. The views of one clip share one walk, so a clip agrees with itself, and clips that share no view do not. A remade view started from something keeps 28% of it. Drawn views also land a little off their place, which opens holes. There are no pictures, blur or learning in it. Its numbers compare schedules and measure no real model.</p>
+        <p>The coverage-first order is this lab's own simple version, not the one being designed for the live system: the next growing clip is the one whose new views lie farthest from any view that exists, and growing and cross-referencing clips take turns.</p>
+      </div>
+    </div>
+
+    <aside class="notice">
+      <h2>What the reference run measured</h2>
+      <p>Views drawn separately disagreed in detail: two views 0.1 degrees apart differed by 0.046, about the fit's own error. Two clips through the same view differed by 0.087 when drawn fresh and by 0.041 when started from a render of the shared fit at noise 0.72; the render's own sharpness limits that. A chain of clips that ran far ahead of the rest drifted until it drew a top where the underside should be; growing from the root first came from that. Sides that no view covers stay torn, which is why the time to reach the far side is shown above.</p>
+      <p>Not in this page: fitting each view's camera to its outline, the gates that doubt a view, and the Gaussian fit whose marks pick the views to repair. Here the marks come from the toy.</p>
+    </aside>
+  </main>
+  <footer class="demo-footer"><div class="shell"><a href="/play/splatweave/">← Splatweave demos</a><span>Planned in your browser by Rust compiled to WebAssembly.</span></div></footer>
+<nav class="evolve-legal-nav" aria-label="Legal and safety information"><a href="/privacy/">Privacy</a><a href="/terms/">Use &amp; support</a><a href="/report/">Report a problem</a><a href="/security/">Security limits</a></nav>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Projects and workspaces (a project is any folder with project.json: keep them outside the repository, or here)
+workspace/
+workspaces/
+projects/
+*/work/
+*/out/
+*/input/
+events.jsonl
+state.json
+project.json
+
+# Model store, kernels and settings (SPLATWEAVE_HOME / SPLATWEAVE_MODELS pointed inside the repository)
+models/
+.splatweave/
+torch-extensions/
+cuda-local/
+*.gguf
+*.safetensors
+*.onnx
+
+# Results
+*.ply
+*.splat

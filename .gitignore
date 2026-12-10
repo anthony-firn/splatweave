@@ -1,0 +1,6 @@
+# Build outputs and caches. Research-run outputs never belong here (see README, "What is published").
+target/
+__pycache__/
+*.pyc
+node_modules/
+.pytest_cache/

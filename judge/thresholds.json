@@ -1,0 +1,41 @@
+{
+ "made": "2026-12-07T21:43:18",
+ "from": "c5's 122 judged views, calibrate.py report",
+ "budget": "at most 5% of the keeps stage 1 passes are set aside by stages 2-4",
+ "thresholds": {
+  "outside": 0.05482168542620903,
+  "unlike": 0.04915891132272837,
+  "soft": 0.2975,
+  "drift": 0.5990108,
+  "edge": 0.0,
+  "admit": 0.999999999,
+  "narrow": null,
+  "unlike_parts": null
+ },
+ "test": {
+  "keeps": 52,
+  "keeps_set_aside_all_stages": 4,
+  "keeps_passing_stage1": 50,
+  "keeps_set_aside_stages_2_5": 2,
+  "retires_caught": 13,
+  "retires": 16,
+  "hand_caught": 0,
+  "hand": 3,
+  "doubts_set_aside": 12,
+  "doubts": 54,
+  "baseline_auc_keep_vs_retire": 0.869,
+  "stages_2_4_logistic_auc_keep_vs_retire": 0.934,
+  "unlike_auc_keep_vs_retire": 0.918,
+  "rear_check": {
+   "v324 of grow-054 kept": true,
+   "rear keeps set aside by likeness": [],
+   "rear keeps set aside (any stage 2-5)": [
+    "grow-042 v295"
+   ],
+   "rear retires caught": "9/9",
+   "hero likeness alone, rear retires caught": "8/9",
+   "passes": true
+  },
+  "dino_matches_logged_same_hero_max_abs": 0.0005
+ }
+}

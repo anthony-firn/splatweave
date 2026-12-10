@@ -1,0 +1,23 @@
+[package]
+name = "splatweave-planner"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "View planning for generative capture: cameras over a sphere, links, smooth walks, clips that grow from one picture"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# No dependencies: the WebAssembly build exports plain functions and stays small.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Its own workspace root, so a workspace elsewhere in the repository does not claim it by accident.
+[workspace]

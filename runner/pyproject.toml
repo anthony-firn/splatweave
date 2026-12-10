@@ -1,0 +1,45 @@
+[build-system]
+# hatchling builds without writing build/ or *.egg-info into this folder
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "splatweave"
+version = "0.1.0"
+description = "A few words or one picture of any object in, 3D Gaussians out, with open models on your own NVIDIA GPU."
+license = "Apache-2.0"
+requires-python = ">=3.10,<3.13"
+# The UI, the doctor and the model downloads use the standard library only. The GPU stack is the `gpu` extra; the
+# exact, checksum-pinned set it resolves to on Linux is requirements/linux-cu124.txt (what install.sh installs).
+dependencies = []
+
+[project.optional-dependencies]
+# Direct pins: the versions the pipeline runs with on a 6 GB laptop card. On Linux x86_64, PyPI's torch 2.6.0 is the
+# CUDA 12.4 build (NVIDIA driver 525.60 or newer).
+gpu = [
+  "torch==2.6.0",
+  "gsplat==1.5.3",
+  "ninja==1.13.2",
+  "diffusers==0.35.2",
+  "transformers==4.57.3",
+  "accelerate==1.10.1",
+  "safetensors==0.7.0",
+  "sentencepiece==0.2.1",
+  "ftfy==6.3.1",
+  "gguf==0.19.0",
+  "numpy==1.26.4",
+  "pillow==11.3.0",
+  "huggingface-hub==0.36.0",
+  "rembg==2.0.69",
+  "onnxruntime==1.32.0",
+  "scipy==1.17.1",
+  "scikit-image==0.26.0",
+  "trimesh==5.2.2",
+]
+
+[project.scripts]
+splatweave = "splatweave.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["splatweave"]
+exclude = ["__pycache__", "*.pyc", "splatweave/pipeline/tests"]

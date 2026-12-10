@@ -1,0 +1,86 @@
+# Splatweave
+
+Splatweave turns one picture of any object into 3D Gaussians with open models you run yourself. A video model draws
+the object from cameras all around it, in clips woven together so the views agree, and 3D Gaussians are fitted to
+those views.
+
+| Folder | What it is |
+| --- | --- |
+| `runner/` | The local runner: downloads the open models, shows their licenses, checks their checksums and runs the method on your own graphics card. See its own files. |
+| `maker/` | The browser maker: 3D world generation from a photo on the visitor's own device (cut-out, rough shape, 32 views, a CPU Gaussian fit, a .ply), with a phone able to use its owner's computer. |
+| `viewer/` | A WebGL2 viewer for 3D Gaussian files (.ply in the standard layout, .splat). The file is read in the browser and never uploaded. Six samples are built by code. |
+| `trainer/` | A Gaussian fit that runs on the CPU, natively and in the browser as WebAssembly. |
+| `planner/` | The camera network: cameras over a sphere, the links between them and the order the clips are made in. |
+| `cameras/` | Cameras without COLMAP: SIFT, matching, placement onto known frames and a joint re-solve with focal priors, natively and as WebAssembly. Its test gates are in `NOTES.md`. |
+| `judge/` | The local judge that decides, after every clip, which new views the fit may learn from. `SPEC.md` is the specification; `swjudge/` is the Python reference. |
+| `platform/` | Browser groundwork for running the method on a visitor's graphics card: WebGPU probes, kernels and timings (`results/`), and how headless Chrome was made to reach the GPU (`NOTES.md`). |
+
+Each folder has its own tests.
+
+## The viewer
+
+`viewer/web/` is the whole page; it needs no build. Copy it to the website's `public/play/splatweave/viewer/`.
+
+```
+node viewer/tools/sample_ply.mjs all --out samples/        # the samples as PLY files (--degree 3, --density N)
+python3 viewer/test_formats.py                             # the file reader against files written with numpy
+python3 viewer/test_browser.py --site SITE                 # headless Chrome under the site's real CSP
+python3 viewer/test_browser.py --site SITE --large 1000000 # also a one-million-Gaussian file: time and memory
+```
+
+`test_browser.py` draws with SwiftShader on the CPU. `--media` makes the screenshot the website's Splatweave pages
+show and records its hash and source in the site's `tools/splatweave_media.json`.
+
+## The maker
+
+`maker/web/` is the whole page; it needs no build. Copy it to the website's `public/play/splatweave/make/`, where
+`tools/test_splatweave_browser.py` runs it end to end in headless Chromium on the processor.
+
+It is a static world model: from one photo it builds a persistent 3D object as Gaussians, the same from every side. It
+does not predict actions or physics, and it takes one photo for now. BiRefNet lite (MIT) cuts the object out, TripoSR
+(MIT) guesses a rough shape, 32 views are drawn from that shape with exact cameras, and `trainer/` fits 4,000 Gaussians
+on the processor. Where the browser has WebGPU with half precision, FLUX.2 klein 4B (Apache 2.0) can draw the picture
+from words instead. The models run on ONNX Runtime Web, on WebGPU or in WebAssembly; they download from Hugging Face
+after the page shows their size, licence and source, and are checked by SHA-256 (`models.js`).
+
+ONNX Runtime's WebAssembly file is not in this folder: it is `ort-wasm-simd-threaded.asyncify.wasm` from the npm package
+`onnxruntime-web@1.31.0-dev.20260914-8d85527a0` (MIT, SHA-256 in `models.js`), which the website serves from its CDN
+only when someone presses Make it. `pair.js` and `qr.js` are ported from Evolve LLM: a phone opens the computer's
+`#remote=` link (a new code for every link, removed from the phone's address bar once read), they find each other
+through public Nostr relays, and the photo and the result go directly between them over WebRTC, encrypted.
+
+Everything it makes says it is AI-generated, inside the file. Every picture is a PNG with Content Credentials
+(`credentials.js`: a C2PA v2 manifest with the provider, the system and its version, the time, a unique ID, created or
+altered, and the IPTC `trainedAlgorithmicMedia` source type) and a 64-bit watermark in its pixels (`watermark.js`, no
+model) that survives metadata stripping; in tests it survives JPEG at quality 50 to 95 and WebP at 80; not resizing,
+cropping or WebP at 60. Each .ply has the same fields as header comments and a signed `.c2pa.json` sidecar. The
+manifests are signed with a key made in the browser for the session, so C2PA readers (c2pa-rs 0.92.4 reads them as
+Valid) report the signer as untrusted. The page's "Check a file" reads all of it on the device.
+
+### California AI Transparency Act: if you reuse the maker
+
+California's AI Transparency Act (Business and Professions Code 22757 to 22757.6, as amended by SB 1000 in September
+2026) applies to anyone who "creates, codes, or otherwise produces" a generative AI system that people in California
+can use, with no user threshold. If you run the maker, or a system built from its code, for the public, you are probably
+a covered provider yourself, with your own duties: a latent disclosure in every picture (and video or audio) it makes,
+naming you as the provider, the system and its version, the time and date, a unique ID and whether the content was
+created or altered, kept permanent or very hard to remove as far as is technically feasible; and a free tool, yours
+or a third party's, that lets anyone check a file for it. `maker/web/credentials.js` and `watermark.js` do this for
+this maker: change `SYSTEM` in `credentials.js` to your own name and system before you publish, and point the page's
+"Check a file" link at a checker you have confirmed. If you license your version to others, the Act requires you to
+tell them of these obligations when you do. This is a summary, not legal advice; penalties are $5,000 per violation,
+each day counting separately.
+
+## What is published
+
+The tools, never the outputs of research runs. The website's `tools/check_site.py` blocks a deploy if any file in it
+has the hash of a private run's output, or if a file under the Splatweave pages that is not code is missing from
+`tools/splatweave_media.json`.
+
+## Models and licenses
+
+The code here is under the Apache License 2.0 (`LICENSE`), except two copied files that keep their own MIT licences,
+with their notices in the files: `maker/web/vendor/noble-secp256k1.js` (@noble/secp256k1 3.2.0, Paul Miller) and
+`maker/web/ort/ort.webgpu.bundle.min.js` (ONNX Runtime Web, Microsoft). The models the runner downloads keep their own licenses;
+the runner lists each one with its source, revision, size, checksum and license, and shows the license before it
+downloads.

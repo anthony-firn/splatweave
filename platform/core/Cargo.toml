@@ -1,0 +1,23 @@
+[package]
+name = "splatweave-platform"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "The browser platform's compiled core: streaming SHA-256 whose state saves and resumes, and the quantize-on-arrival kernels"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# No dependencies: the WebAssembly build exports plain functions and stays small.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Its own workspace root, so a workspace elsewhere in the repository does not claim it by accident.
+[workspace]

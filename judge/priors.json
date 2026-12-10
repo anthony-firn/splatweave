@@ -1,0 +1,39 @@
+{
+ "about": "The local judge's online thresholds (SPEC.md, 'Online thresholds'; swjudge/online.py). Nothing here is about one object: per signal, the run's usual value (median) and its 90th percentile over the views the run has judged, each starting from a prior counted as n0 views; threshold = usual + z * (p90 - usual). A preset may fix the thresholds instead.",
+ "z": 2.0,
+ "z_why": "for a normal tail usual + 2 x (p90 - usual) is 2.56 sd: ~0.5% of good views per signal, ~2% over four signals, leaving room in the 5% budget for heavier tails. Not fitted; on c5, z 1.75 spends 8-10% of keeps.",
+ "learn_from": "every judged view with the signal measured, set aside or not: median and p90 are rank statistics, so a minority of bad views (< 10%) barely moves them, and a judge that learned only from what it kept would ratchet itself tighter (on c5: 4 keeps set aside instead of 2)",
+ "presets": {
+  "general": {
+   "n0": 10,
+   "signals": {
+    "outside": {
+     "usual": 0.015,
+     "p90": 0.055
+    },
+    "unlike": {
+     "usual": 0.0,
+     "p90": 0.045
+    },
+    "soft": {
+     "usual": 0.075,
+     "p90": 0.2
+    },
+    "drift": {
+     "usual": 0.3,
+     "p90": 0.55
+    }
+   },
+   "source": "c5's 122 judged views, every verdict: median and 90th percentile, rounded; counted as 10 views, as the weave's guide check counts its prior (car_weave GUIDE_PRIOR_N)"
+  },
+  "c5": {
+   "fixed": {
+    "outside": 0.05482168542620903,
+    "unlike": 0.04915891132272837,
+    "soft": 0.2975,
+    "drift": 0.5990108
+   },
+   "source": "thresholds.json, fitted on c5's labels (2026-12-07): for c5 itself and its replays, not for a new object"
+  }
+ }
+}

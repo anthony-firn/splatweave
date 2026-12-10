@@ -1,0 +1,23 @@
+[package]
+name = "splatweave-trainer"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "3D Gaussian splatting trained on the CPU: native tests and benchmarks, and a WebAssembly build for the browser"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Every number in double precision: used by the gradient tests (finite differences need it).
+f64 = []
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+opt-level = 2

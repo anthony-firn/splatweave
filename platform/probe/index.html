@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Splatweave: WebGPU capability probe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<h1>WebGPU capability probe</h1>
+<p>Measures what this browser and GPU can do for Splatweave: adapter, limits, features, memory, upload and storage
+speed, and the speed of the video model's core kernels. Results stay in this page.</p>
+<pre id="out">running…</pre>
+<script type="module">
+import './probe.js';
+const out = document.getElementById('out');
+const tick = setInterval(() => {
+  const p = window.__probe;
+  out.textContent = p.log.join('\n') + (p.state === 'running' ? '\n…' : '\n' + JSON.stringify(p.result, (k, v) => (k === 'out' ? `[${v.length} base64 chars]` : v), 1));
+  if (p.state !== 'running') clearInterval(tick);
+}, 500);
+</script>
+</body>
+</html>

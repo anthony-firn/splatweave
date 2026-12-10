@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Splatweave trainer: fit Gaussians on your processor - Anthony Firn</title>
+  <meta name="description" content="Fit 3D Gaussians to 32 pictures of an object built by code, in your browser, on the processor, with no graphics card. Switch the views' flaws on and off, watch the held-out score and download the result as a .ply file.">
+  <link rel="canonical" href="https://www.evolvetech.dev/play/splatweave/trainer/">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#06080d">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f6fa">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/assets/v2/theme.js"></script>
+  <link rel="stylesheet" href="/assets/v2/style.css">
+  <link rel="stylesheet" href="/assets/v2/demo.css">
+  <link rel="stylesheet" href="trainer.css">
+  <script type="module" src="trainer.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="demo-header"><div class="shell">
+    <a class="brand" href="/" aria-label="Anthony Firn, home"><span class="monogram" aria-hidden="true">AF</span><span><strong>Anthony Firn</strong><small>EvolveTech</small></span></a>
+    <nav class="nav" aria-label="Primary"><a href="/projects/">Work</a><a href="/play/splatweave/">Splatweave</a><a class="nav-cta" href="/projects/apex-native/">About the project</a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav>
+  </div></header>
+  <main id="main" class="shell demo-main tr">
+    <p class="label">Splatweave, CPU trainer</p>
+    <h1>Fit Gaussians in your browser<span>.</span></h1>
+    <p class="lede">This page fits 3D Gaussians to 32 pictures of an object, on your computer's processor, with no graphics card. It builds the object from simple shapes, draws the pictures itself and spoils them in three ways generated views get spoiled: exposure that differs from view to view, cameras away from where they were planned, and the ground shadow counted as part of the object. Switch each flaw and each fix on or off, compare runs on views the fit never sees, and download the Gaussians as a .ply file.</p>
+    <p id="status" class="status-line" role="status">Loading the trainer...</p>
+    <noscript><p class="tr-note">The trainer needs JavaScript and WebAssembly. The <a href="/projects/apex-native/">case study</a> describes the method.</p></noscript>
+
+    <div class="tr-layout">
+      <section class="tr-stage" aria-label="The fit">
+        <div class="tr-bar">
+          <button id="go" class="btn primary" type="button" disabled>Start</button>
+          <dl class="tr-nums">
+            <div><dt>Step</dt><dd id="n-step">0</dd></div>
+            <div><dt>Steps a second</dt><dd id="n-rate">-</dd></div>
+            <div><dt>Held-out difference</dt><dd id="n-held">-</dd></div>
+            <div><dt>Camera error</dt><dd id="n-cam">-</dd></div>
+            <div><dt>Exposure error</dt><dd id="n-exp">-</dd></div>
+          </dl>
+        </div>
+        <div class="tr-panels">
+          <figure><canvas id="c-fit" width="96" height="96" aria-describedby="view-info"></canvas><figcaption>The fit</figcaption></figure>
+          <figure><canvas id="c-given" width="96" height="96" aria-describedby="view-info"></canvas><figcaption id="given-cap">What the fit is given</figcaption></figure>
+          <figure><canvas id="c-diff" width="96" height="96" aria-describedby="view-info"></canvas><figcaption>Difference, x4</figcaption></figure>
+        </div>
+        <div class="tr-view">
+          <label for="view">View</label>
+          <input id="view" type="range" min="0" max="31" step="1" value="1">
+          <output id="view-out" for="view">2 of 32</output>
+        </div>
+        <p id="view-info" class="tr-info" aria-live="polite"></p>
+        <div class="tr-thumbs" id="thumbs" role="group" aria-label="The 32 views as drawn, floor and shadow included. Held-out views are marked H."></div>
+        <p class="tr-thumbs-key">The views as drawn, floor and shadow included. H marks the 4 held-out views.</p>
+        <div class="tr-orbit">
+          <figure><canvas id="c-orbit" width="96" height="96" aria-label="The fit seen from the side chosen with the turn and tilt sliders"></canvas><figcaption>The fit from any side</figcaption></figure>
+          <div class="tr-orbit-controls">
+            <label>Turn<input id="o-az" type="range" min="0" max="355" step="5" value="30"><output id="o-az-out" for="o-az">30 degrees</output></label>
+            <label>Tilt<input id="o-el" type="range" min="-85" max="85" step="5" value="20"><output id="o-el-out" for="o-el">20 degrees</output></label>
+            <p class="tr-cap">No view looks up from lower than 14 degrees under the horizon. Tilt below that to see the underside: it comes out torn, because nothing showed it.</p>
+            <div class="tr-export">
+              <button id="export" class="btn" type="button" disabled>Download the Gaussians (.ply)</button>
+              <p class="tr-cap" id="export-note">The fit as it stands, in the standard 3D Gaussian splatting .ply layout: positions, sizes, turns, opacities and colours (SH degree 1), y up. About 417 KB at 4,000 Gaussians. Made in your browser; nothing is uploaded.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <form class="tr-settings" id="settings" aria-label="Settings">
+        <p class="tr-hint">A change starts a new run. Earlier runs stay on the chart.</p>
+        <fieldset>
+          <legend>The views</legend>
+          <label class="tr-wide">Object<select id="s-object"><option value="0" selected>Robot</option><option value="1">Chair</option><option value="2">Mug</option><option value="3">Lamp</option><option value="4">Potted cactus</option><option value="5">Vehicle</option></select></label>
+          <div class="tr-pair">
+            <label>Scene seed<input id="s-scene" type="number" min="1" max="9999" step="1" value="1" inputmode="numeric"></label>
+            <label>Picture size<select id="s-res"><option value="64">64 px</option><option value="96" selected>96 px</option><option value="128">128 px</option></select></label>
+          </div>
+          <label class="tr-switch"><input id="s-exposure" type="checkbox" checked><span>Exposure differs between views</span></label>
+          <p class="tr-cap">Each view is drawn up to about 25% brighter or darker. In the reference run's generated views, the same red surface ran from 0.59 to 0.94.</p>
+          <label class="tr-switch"><input id="s-camera" type="checkbox" checked><span>Cameras are off from their planned places</span></label>
+          <p class="tr-cap">Each view's true camera is 0.4 to 3.3 degrees from where it was planned, 3.9 to 4.1 pixels on average at the corners of the box round the object. The fit is given the planned cameras.</p>
+          <label class="tr-switch"><input id="s-shadow" type="checkbox"><span>The outline counts the ground shadow</span></label>
+          <p class="tr-cap">The outline takes in the shadow on the floor: for the robot, 13.6% more outline on average, up to 30.6%. In the reference run's views it was 6% on average, up to 28%, and the shadow was trained in as part of the object.</p>
+        </fieldset>
+        <fieldset>
+          <legend>The fit</legend>
+          <div class="tr-pair">
+            <label>Fit seed<input id="s-seed" type="number" min="1" max="9999" step="1" value="1" inputmode="numeric"></label>
+            <label>Gaussians<select id="s-count"><option value="1000">1,000</option><option value="2000">2,000</option><option value="4000" selected>4,000</option><option value="8000">8,000</option></select></label>
+          </div>
+          <div class="tr-pair">
+            <label>Steps<select id="s-steps"><option value="500">500</option><option value="1000">1,000</option><option value="1500" selected>1,500</option><option value="3000">3,000</option></select></label>
+            <label>Colour<select id="s-sh"><option value="0">One per Gaussian</option><option value="1" selected>Changes with direction</option></select></label>
+          </div>
+          <label class="tr-switch"><input id="s-fix" type="checkbox" checked><span>Correct each view's exposure</span></label>
+          <p class="tr-cap">One brightness gain per view, fitted with the Gaussians. Held-out difference 0.0520 without it, 0.0460 with it (robot, mean of scenes 1 to 3). In the reference run: 0.0616 to 0.0607.</p>
+          <label class="tr-switch"><input id="s-lineup" type="checkbox" checked><span>Line each view's camera up</span></label>
+          <p class="tr-cap">A small turn and shift per camera, fitted with the Gaussians. It brings the cameras from about 4 pixels off to 0.65 to 0.81, and the held-out difference from 0.1142 to 0.0460 (robot, mean of scenes 1 to 3).</p>
+        </fieldset>
+      </form>
+    </div>
+
+    <section class="tr-chart" aria-labelledby="chart-title">
+      <h2 id="chart-title">Held-out difference, step by step</h2>
+      <p class="tr-sub">The mean colour difference between the fit and the 4 held-out views, inside the object, on a 0 to 1 scale. Lower is better. The fit never trains on these views; they are drawn from where their cameras really were.</p>
+      <ul class="tr-legend" id="legend" aria-label="Runs"></ul>
+      <div class="tr-plot" id="plot"><p class="tr-empty">Press Start. Each run adds a line.</p></div>
+      <details class="tr-table"><summary>The numbers as a table</summary><div id="table"></div></details>
+    </section>
+
+    <div class="tr-notes">
+      <section>
+        <h2>What the switches cost</h2>
+        <table>
+          <caption class="tr-tcap">Robot: held-out difference after 1,500 steps</caption>
+          <thead><tr><th scope="col">Views and fixes</th><th scope="col">Scene 1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">Mean</th></tr></thead>
+          <tbody>
+            <tr><td>Clean views, no fixes</td><td>0.0244</td><td>0.0244</td><td>0.0247</td><td>0.0245</td></tr>
+            <tr><td>Clean views, both fixes</td><td>0.0397</td><td>0.0431</td><td>0.0461</td><td>0.0430</td></tr>
+            <tr><td>Flawed exposure and cameras, both fixes (the defaults)</td><td>0.0410</td><td>0.0499</td><td>0.0470</td><td>0.0460</td></tr>
+            <tr><td>The same, no exposure correction</td><td>0.0474</td><td>0.0582</td><td>0.0505</td><td>0.0520</td></tr>
+            <tr><td>The same, no camera line-up</td><td>0.1043</td><td>0.1177</td><td>0.1205</td><td>0.1142</td></tr>
+            <tr><td>The same, shadow in the outline</td><td>0.0432</td><td>0.0574</td><td>0.0537</td><td>0.0514</td></tr>
+          </tbody>
+        </table>
+        <p>Measured with this page's own WebAssembly module at 96 pixels, 4,000 Gaussians and fit seed 1. Choose the same settings and seeds and you get the same numbers.</p>
+        <p>Camera line-up matters most: without it the fit is more than twice as far off. Exposure correction and the shadow come next and cost about the same: 0.0520 without the correction and 0.0514 with the shadow in the outline, against 0.0460. The shadow is trained in as a grey smear round the object's foot. In the reference run it also pulled camera fits onto the shadow; trimming it and refitting the cameras cut poor overlaps from 9 to 3 and one view from 21.9 to 1.3 degrees off. On clean views the fixes cost something, 0.0245 without them and 0.0430 with them: they bend to each view's small errors, and line-up moves exact cameras by 0.49 to 0.54 pixels.</p>
+      </section>
+      <section>
+        <h2>How the fit works</h2>
+        <p>Each Gaussian has a position, three sizes, a turn, an opacity and a colour that changes with direction. A step draws one training view: the Gaussians are sorted by depth, cut into 8 by 8 pixel tiles and blended front to back. The pictures are compared (absolute difference plus structural similarity, on a random plain backdrop so the fit cannot hide in it), and the gradients are carried back by hand-written code. Every gradient is checked against finite differences in the tests. Adam updates each group of values at its own rate. The Gaussians start on the outline hull, the space inside the outlines of the training views; a point may fall outside the outline in about one view in 14 and still count, so a thin part that a camera error pushes off its outline in a view or two is kept. Every 100 steps, Gaussians that have faded out are moved next to strong ones, most often next to those the pictures still pull hardest. Each view also has one brightness gain and, if switched on, a small turn and shift of its camera, fitted along with the Gaussians.</p>
+        <p>The trainer is also a module other pages can call: <a href="splatweave.js">splatweave.js</a>. Give it pictures whose alpha is the object's outline, each with its camera's position, turn and focal length. Rough cameras, such as a planned orbit, are lined up as they are here. It trains on the page's thread or in a worker and reports its progress. It returns the Gaussians and the .ply file. Its example call hands out the objects above in the same form, to try it without pictures of your own.</p>
+        <p>It follows Splatweave's own fit, which runs on a graphics card with gsplat. Here it is rewritten in Rust and compiled to WebAssembly, with fewer Gaussians and smaller pictures.</p>
+      </section>
+      <section>
+        <h2>Speed</h2>
+        <p>In headless Chrome on a laptop, with the robot at 96 pixels and 4,000 Gaussians, the training alone ran 49.8 to 80.0 steps a second, and 44.3 to 71.7 with the live pictures and held-out scores drawn as well. Other objects, and whatever else the laptop is doing, move these numbers: the low ends are from a run while other work kept the laptop busy. The 1,500 steps took 21 to 29 seconds, and the robot was recognisable after 12 seconds, 500 to 700 steps. Drawing the 32 views takes one to two seconds. The same Rust code built for the processor ran 88.3 to 91.3 steps a second on the quiet laptop, so WebAssembly costs about a tenth here.</p>
+        <p>It runs on one thread. Several threads would need shared memory, which browsers allow only on pages sent with cross-origin isolation headers, and this site does not send them.</p>
+      </section>
+      <section>
+        <h2>What does not work</h2>
+        <p>The views reach from 14 degrees below the horizon to 67 above it, so the object's underside is seen only at grazing angles and comes out torn. At 96 pixels small details are soft: the robot's buttons, the mug's dots, the chair's checks. Thin parts suffer most from camera error. A start that kept only the space inside every view's outline lost them, because a camera a few pixels off cuts a leg out of its view; with the allowance for misses, the chair's legs and the lamp's stem come out after 1,500 steps and the held-out differences fell by about half, to 0.0542 for the chair and 0.0525 for the lamp (mean of scenes 1 to 3; 0.0375 and 0.0388 with clean views, scene 1). What remains: the chair's thin crossbars come out broken or faint, the inside of the lamp's shade is mottled, and the robot's antenna is a red streak with no stem. On the robot, line-up leaves 0.65 to 0.81 pixels of camera error, and exposure correction brings the mean error from 15.1% to 3.0% in scene 1, but the two highest views stay about 13% and 14% off. Line-up mends cameras a degree or two off, not more: with each training camera turned a further 3 degrees, the robot's held-out difference was 0.1219 instead of 0.0394, and with 6 degrees, 0.1983 (scene 1, through the module). More cores do not make the page faster.</p>
+      </section>
+      <section>
+        <h2>What it is made of</h2>
+        <p>Everything on this page was written for it: the six objects are built from simple shapes and drawn by a ray marcher in the same WebAssembly module, 175 KB. The page is about 228 KB in all, and no model, dataset or picture is downloaded. Seeds make runs repeat: the same seeds and settings give the same numbers. Source: <a href="https://github.com/anthony-firn/splatweave">github.com/anthony-firn/splatweave</a> (Apache 2.0).</p>
+      </section>
+    </div>
+  </main>
+  <footer class="demo-footer"><div class="shell"><a href="/">&lt;- Anthony Firn, EvolveTech</a><span>Everything here runs in your browser.</span></div></footer>
+</body>
+</html>

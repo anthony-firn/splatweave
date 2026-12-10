@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Splatweave</title>
+<link rel="stylesheet" href="/ui/style.css">
+<script type="module" src="/ui/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="shell top-row">
+    <a class="brand" href="#/"><span class="mark" aria-hidden="true">Sw</span><span><strong>Splatweave</strong><small>on this computer</small></span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#/" data-nav="projects">Projects</a>
+      <a href="#/models" data-nav="models">Models</a>
+      <a href="#/machine" data-nav="machine">This machine</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="shell" tabindex="-1">
+  <p class="muted">Loading…</p>
+</main>
+<footer class="shell foot mono">
+  <span>Workspace: <span id="workspace">…</span></span>
+  <span>Runs here, sends nothing anywhere.</span>
+</footer>
+<dialog id="lightbox" class="lightbox">
+  <button id="lightbox-close" class="btn small" type="button">Close</button>
+  <img id="lightbox-img" alt="">
+  <p id="lightbox-cap" class="mono muted"></p>
+</dialog>
+</body>
+</html>
