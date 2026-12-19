@@ -1,8 +1,15 @@
 # Splatweave
 
-Splatweave turns one picture of any object into 3D Gaussians with open models you run yourself. A video model draws
-the object from cameras all around it, in clips woven together so the views agree, and 3D Gaussians are fitted to
-those views.
+Splatweave is a set of 3D Gaussian tools that run in the browser: a maker that turns one photo into 3D Gaussians on
+your own device, a trainer that fits Gaussians on the processor, camera solving without COLMAP, and a viewer.
+
+Try them: [overview](https://www.evolvetech.dev/play/splatweave/) | [maker](https://www.evolvetech.dev/play/splatweave/make/) | [trainer](https://www.evolvetech.dev/play/splatweave/trainer/) | [viewer](https://www.evolvetech.dev/play/splatweave/viewer/)
+
+![The Splatweave viewer drawing its robot example, which is built by code](docs/viewer-robot.png)
+
+The full method, which `runner/` runs on your own graphics card, turns one picture of any object into 3D Gaussians
+with open models. A video model draws the object from cameras all around it, in clips woven together so the views
+agree, and 3D Gaussians are fitted to those views.
 
 | Folder | What it is |
 | --- | --- |
@@ -19,22 +26,19 @@ Each folder has its own tests.
 
 ## The viewer
 
-`viewer/web/` is the whole page; it needs no build. Copy it to the website's `public/play/splatweave/viewer/`.
+`viewer/web/` is the whole page; it needs no build ([live](https://www.evolvetech.dev/play/splatweave/viewer/)).
 
 ```
 node viewer/tools/sample_ply.mjs all --out samples/        # the samples as PLY files (--degree 3, --density N)
 python3 viewer/test_formats.py                             # the file reader against files written with numpy
-python3 viewer/test_browser.py --site SITE                 # headless Chrome under the site's real CSP
-python3 viewer/test_browser.py --site SITE --large 1000000 # also a one-million-Gaussian file: time and memory
 ```
 
-`test_browser.py` draws with SwiftShader on the CPU. `--media` makes the screenshot the website's Splatweave pages
-show and records its hash and source in the site's `tools/splatweave_media.json`.
+The headless Chrome tests run against a website checkout: see [DEPLOY.md](DEPLOY.md).
 
 ## The maker
 
-`maker/web/` is the whole page; it needs no build. Copy it to the website's `public/play/splatweave/make/`, where
-`tools/test_splatweave_browser.py` runs it end to end in headless Chromium on the processor.
+`maker/web/` is the whole page; it needs no build ([live](https://www.evolvetech.dev/play/splatweave/make/)).
+Publishing it and its end-to-end test are in [DEPLOY.md](DEPLOY.md).
 
 It is a static world model: from one photo it builds a persistent 3D object as Gaussians, the same from every side. It
 does not predict actions or physics, and it takes one photo for now. BiRefNet lite (MIT) cuts the object out, TripoSR
@@ -70,12 +74,6 @@ this maker: change `SYSTEM` in `credentials.js` to your own name and system befo
 "Check a file" link at a checker you have confirmed. If you license your version to others, the Act requires you to
 tell them of these obligations when you do. This is a summary, not legal advice; penalties are $5,000 per violation,
 each day counting separately.
-
-## What is published
-
-The tools, never the outputs of research runs. The website's `tools/check_site.py` blocks a deploy if any file in it
-has the hash of a private run's output, or if a file under the Splatweave pages that is not code is missing from
-`tools/splatweave_media.json`.
 
 ## Models and licenses
 

@@ -1,4 +1,4 @@
-# Build outputs and caches. Research-run outputs never belong here (see README, "What is published").
+# Build outputs and caches. Research-run outputs never belong here (see DEPLOY.md, "What is published").
 target/
 __pycache__/
 *.pyc
