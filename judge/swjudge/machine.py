@@ -2,11 +2,30 @@
 import contextlib
 import fcntl
 import os
+import stat
 import sys
 import time
+from pathlib import Path
 
-BUILD_LOCK = os.environ.get('SPLATWEAVE_BUILD_LOCK', '/tmp/splatweave/build.lock')
-BROWSER_LOCK = os.environ.get('SPLATWEAVE_BROWSER_LOCK', '/tmp/splatweave/browser.lock')
+# Locks, the GPU queue's signal files and the judge's cache: a folder of the user's own (SW_TMP), not a fixed /tmp path
+# another user of the machine could make first. Every tool that shares the locks must see the same SW_TMP, and refuses
+# it unless it is a folder of the user's own that nobody else can write to (so not a shared one such as /tmp/splatweave).
+TMP = Path(os.environ.get('SW_TMP') or Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'splatweave')
+BUILD_LOCK = os.environ.get('SPLATWEAVE_BUILD_LOCK', str(TMP / 'build.lock'))
+BROWSER_LOCK = os.environ.get('SPLATWEAVE_BROWSER_LOCK', str(TMP / 'browser.lock'))
+
+
+def own(folder):
+    """folder, made (with its missing parents) readable by this user only; refused unless it is a real folder of this
+    user's own that nobody else can write to (one another user made first could swap the locks or the files read back)"""
+    folder = Path(folder)
+    for p in [p for p in (folder, *folder.parents) if not os.path.lexists(p)][::-1]:
+        p.mkdir(mode=0o700, exist_ok=True)
+    st = folder.lstat()
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o022:
+        sys.exit(f'{folder}: not a folder of your own that only you can write to (owner {st.st_uid}, '
+                 f'{stat.filemode(st.st_mode)}): set SW_TMP to one, or chmod go-w it if it is yours')
+    return folder
 
 
 def mem_gb():
@@ -26,7 +45,7 @@ def heavy(lock=BUILD_LOCK, need_gb=4., wait_s=30, give_up_s=3 * 3600, log=print)
                 sys.exit(f'gave up: under {need_gb:g} GB available for {give_up_s // 3600} h')
             log(f'waiting: {mem_gb():.1f} GB available')
             time.sleep(wait_s)
-        f = open(lock, 'a')
+        f = open(own(Path(lock).parent) / Path(lock).name, 'a')
         fcntl.flock(f, fcntl.LOCK_EX)
         if mem_gb() >= need_gb:
             break

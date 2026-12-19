@@ -5,12 +5,13 @@ Serves a site's public/ folder on a free local port, sending for each path the h
 trains for a while, records steps per second and the held-out score, takes screenshots and fails on any console
 error or blocked request. The server stops when the check ends.
 
-    python3 tools/check_page.py [--site ~/site] [--seconds 60] [--out /tmp/sw/shots]
+    python3 tools/check_page.py [--site ~/site] [--seconds 60] [--out DIR]   (default: a new temporary folder)
 """
 import argparse
 import fnmatch
 import functools
 import json
+import tempfile
 import threading
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -84,12 +85,13 @@ def main():
     ap.add_argument("--site", default=str(Path.home() / "site"))
     ap.add_argument("--path", default="/play/splatweave/trainer/")
     ap.add_argument("--seconds", type=float, default=60)
-    ap.add_argument("--out", default="/tmp/sw/shots")
+    ap.add_argument("--out", help="where the screenshots go (default: a new temporary folder)")
     args = ap.parse_args()
     public = Path(args.site).expanduser() / "public"
     rules = header_rules((public / "_headers").read_text())
-    out = Path(args.out)
+    out = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="check-page-"))
     out.mkdir(parents=True, exist_ok=True)
+    print("screenshots:", out, flush=True)
     server = serve(public, rules)
     url = f"http://127.0.0.1:{server.server_port}{args.path}"
     problems, report = [], {"url_path": args.path, "csp": headers_for(rules, args.path).get("Content-Security-Policy")}

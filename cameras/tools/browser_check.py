@@ -19,8 +19,8 @@ the GPU is wanted (--yield-file appears), or at the start when under 4 GB is ava
 held, so it never holds the GPU while waiting. --native-only makes a folder's native answers and stops (before
 taking the GPU); --no-check leaves the CPU's features out of the page (parity natively after: `c5 parity`), and
 --save-features has the page send the GPU's features to the folder (gpu-features/feat-v1/NAME.bin, the native cache's
-form); --timing times the GPU's passes (timestamp queries). The folder (only links and JSON) is left in the job's tmp with --keep, else moved aside to
-tmp/aside/ (nothing is deleted).
+form); --timing times the GPU's passes (timestamp queries). The folder (only links and JSON) is left in SW_TMP with --keep, else moved aside to
+SW_TMP/aside/ (nothing is deleted). SW_TMP, which also holds the locks: default ~/.cache/splatweave, the user's own.
 """
 import argparse
 import contextlib
@@ -29,6 +29,7 @@ import http.server
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -39,7 +40,22 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent.parent
-TMP = Path(os.environ.get("SW_TMP", "/tmp/splatweave"))
+# locks and work folders: a folder of the user's own, not a fixed /tmp path another user could make first
+TMP = Path(os.environ.get("SW_TMP") or Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "splatweave")
+
+
+def own(folder: Path) -> Path:
+    """folder, made (with its missing parents) readable by this user only; refused unless it is a real folder of this
+    user's own that nobody else can write to (as judge/swjudge/machine.py's own)"""
+    for p in [p for p in (folder, *folder.parents) if not os.path.lexists(p)][::-1]:
+        p.mkdir(mode=0o700, exist_ok=True)
+    st = folder.lstat()
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o022:
+        sys.exit(f"{folder}: not a folder of your own that only you can write to (owner {st.st_uid}, "
+                 f"{stat.filemode(st.st_mode)}): set SW_TMP to one, or chmod go-w it if it is yours")
+    return folder
+
+
 # WebGPU on SwiftShader, as platform/tools/probe_run.py (phase 0): Vulkan from Mesa's CPU driver only, so Chrome
 # never opens the GPU, and a browser that does not call home
 GPU_FLAGS = ["--enable-unsafe-webgpu", "--use-webgpu-adapter=swiftshader", "--enable-unsafe-swiftshader", "--use-angle=swiftshader",
@@ -327,6 +343,7 @@ def main():
     ap.add_argument("--save-features", action="store_true", help="with --gpu: the page sends the GPU's features to the folder")
     ap.add_argument("--timing", action="store_true", help="with --gpu: the GPU's passes timed (timestamp queries)")
     a = ap.parse_args()
+    own(TMP)
     nv = a.gpu and a.backend == "nvidia"
     if nv:
         import fcntl

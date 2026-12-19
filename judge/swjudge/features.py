@@ -1,6 +1,6 @@
 """Each record's numbers for the judge (SPEC.md, stages 1-4), from c5's pictures, outlines and cameras, compared only
 with the views the run held when the record was judged (c5.Run.pool_at). Cached outside the repository: the numbers
-derive from c5's private pictures (SPLATWEAVE_JUDGE_WORK, default the job's tmp, agents/judge/splatweave)."""
+derive from c5's private pictures (SPLATWEAVE_JUDGE_WORK, default judge/ in machine.TMP, the user's own folder)."""
 import json
 import os
 from pathlib import Path
@@ -10,15 +10,14 @@ from PIL import Image
 
 from . import c5 as C5
 from . import geometry as G
+from . import machine as M
 
 NEAREST, NB_MAX_DEG, HERO_MAX_DEG = 3, 40., 40.
 STEP_M, ALLOW = .03, 1  # hull voxel (m) and votes against a voxel that still keep it
 
 
 def work():
-    p = Path(os.environ.get('SPLATWEAVE_JUDGE_WORK', '/tmp/splatweave/judge'))
-    p.mkdir(parents=True, exist_ok=True)
-    return p
+    return M.own(os.environ.get('SPLATWEAVE_JUDGE_WORK') or M.TMP / 'judge')
 
 
 def all_views(run):

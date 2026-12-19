@@ -20,6 +20,7 @@
 use std::collections::HashMap;
 use std::fs;
 use std::io::Write;
+use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
@@ -158,8 +159,13 @@ fn perturb(a: &Args) -> session::Perturb {
 }
 
 fn cache_dir() -> PathBuf {
-    let p = PathBuf::from(std::env::var("SPLATWEAVE_CAMERAS_CACHE").unwrap_or_else(|_| "/tmp/splatweave/cameras-cache".into()));
-    fs::create_dir_all(p.join(FEAT_VERSION)).unwrap();
+    // (default: a folder of the user's own, not a fixed /tmp path another user of the machine could make first)
+    let p = std::env::var_os("SPLATWEAVE_CAMERAS_CACHE").map(PathBuf::from).unwrap_or_else(|| {
+        let home = || PathBuf::from(std::env::var_os("HOME").expect("set HOME or SPLATWEAVE_CAMERAS_CACHE")).join(".cache");
+        std::env::var_os("XDG_CACHE_HOME").map(PathBuf::from).unwrap_or_else(home).join("splatweave/cameras-cache")
+    });
+    // (the folders it makes are readable by this user only)
+    fs::DirBuilder::new().recursive(true).mode(0o700).create(p.join(FEAT_VERSION)).unwrap();
     p
 }
 

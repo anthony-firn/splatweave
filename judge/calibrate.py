@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Phase 4: the local judge's calibration on c5's records, on the CPU (SPEC.md). Reads c5 (SPLATWEAVE_C5) only; its
-cache and per-view numbers go to SPLATWEAVE_JUDGE_WORK (default the job's tmp, agents/judge/splatweave), never into the repository.
+cache and per-view numbers go to SPLATWEAVE_JUDGE_WORK (default judge/ in the user's own folder, swjudge/machine.py
+TMP), never into the repository.
 
   calibrate.py features      DINOv2-small features of every view, then each record's numbers (heavy: run under the
                              build lock with >= 4 GB available)

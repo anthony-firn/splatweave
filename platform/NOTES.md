@@ -48,13 +48,15 @@ iteration: it kept the previous iteration's values, and attention came out wrong
 
 ### GPU job rules
 
-One `gq` job that gives up when the weave wants the card or memory is short, holding the browser lock:
+One `gq` job that gives up when the weave wants the card or memory is short, holding the browser lock (J is the
+folder of the locks and signals, which the job scripts in `tools/jobs/` make and check: the user's own, writable by
+nobody else):
 
 ```
-J=${SW_TMP:-/tmp/splatweave}
-$J/gq bash -c '[ -e '$J'/gpu.want ] && exit 75;
+export J=${SW_TMP:-${XDG_CACHE_HOME:-$HOME/.cache}/splatweave}
+"$J/gq" bash -c '[ -e "$J/gpu.want" ] && exit 75;
   [ $(awk "/MemAvailable/{print int(\$2/1048576)}" /proc/meminfo) -ge 4 ] || exit 75;
-  exec flock '$J'/browser.lock timeout 900 python3 -u YOUR_TEST ...'
+  exec flock "$J/browser.lock" timeout 900 python3 -u YOUR_TEST ...'
 ```
 
 Retry on exit 75 after a minute. Record the card's temperature, SM clock and power before, after and during every

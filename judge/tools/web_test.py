@@ -5,7 +5,7 @@ CPU), against the goldens of nets/goldens.py.
   tools/web_test.py [MODEL ...]      folders under WORK/nets (default: every folder there), e.g. dinov2-112x112
 
   tools/web_test.py --backend gpu --repeat 5 MODEL ...
-                                     the NVIDIA card, through the GPU queue (tmp/gq ...): Chrome for Testing 156 with the
+                                     the NVIDIA card, through the GPU queue (gq ...): Chrome for Testing 156 with the
                                      platform's flags and Vulkan on the NVIDIA driver only (stable 151 headless shows
                                      no NVIDIA adapter here); first and warm times, the card sampled every second
 
@@ -54,7 +54,7 @@ NV_FLAGS = ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--enab
 # flags and vulkaninfo, CfT 156 showed no adapter at 07:09 and 07:40. Which of the two matters is still open.)
 NV_ENV = {'VK_ICD_FILENAMES': NV_ICD, 'VK_DRIVER_FILES': NV_ICD}
 GIVE_WAY = 75
-TMP = Path(os.environ.get('SW_TMP', '/tmp/splatweave'))
+TMP = M.TMP
 
 
 def c5_wants_gpu():
@@ -193,7 +193,7 @@ def gpu_start(log):
     if M.mem_gb() < 4:
         log(f'under 4 GB available ({M.mem_gb():.1f}): giving way (exit 75)')
         sys.exit(GIVE_WAY)
-    f = open(M.BROWSER_LOCK, 'a')
+    f = open(M.own(Path(M.BROWSER_LOCK).parent) / Path(M.BROWSER_LOCK).name, 'a')
     try:
         fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
