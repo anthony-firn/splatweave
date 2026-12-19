@@ -6,8 +6,8 @@ import os
 import numpy as np
 from PIL import Image
 
+from .. import models
 from .geom import FILL
-from .models_stub import get_ensure
 
 BACKDROP = (205, 205, 207)  # the plain light backdrop every view is drawn on
 _SESSION = None
@@ -17,7 +17,7 @@ def session():
     global _SESSION
     if _SESSION is None:
         import torch
-        os.environ['U2NET_HOME'] = str(get_ensure()('u2net').parent)
+        os.environ['U2NET_HOME'] = str(models.ensure('u2net').parent)
         os.environ.setdefault('OMP_NUM_THREADS', str(torch.get_num_threads()))  # (rembg's thread count for onnxruntime)
         from rembg import new_session
         _SESSION = new_session('u2net', providers=['CPUExecutionProvider'])  # (the card belongs to the video model)

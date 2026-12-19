@@ -12,7 +12,7 @@ import os
 import sys
 import time
 
-from .models_stub import get_ensure
+from .. import models
 from .project import Project, atomic_json, read_json
 
 
@@ -20,7 +20,7 @@ def generate(project, folder, seed, progress, **more):
     """the video model on one folder's manifest (video.generate), with the project's quality settings"""
     from . import video
     s = project.settings
-    model = (lambda i: None) if os.environ.get('SPLATWEAVE_VIDEO') == 'dry' else get_ensure()
+    model = (lambda i: None) if os.environ.get('SPLATWEAVE_VIDEO') == 'dry' else models.ensure
     return video.generate(folder, model('wan2.1-vace-14b-q6_k'), model('wan2.1-vace-base'), project.work / 'prompt', s['steps'], s['guidance'],
                           scheduler=s['scheduler'], flow_shift=s['flow_shift'], lora=model('lightx2v-wan2.1-t2v-14b-lora') if s['lora'] else None,
                           seed=seed, progress=progress, **more)
@@ -29,7 +29,7 @@ def generate(project, folder, seed, progress, **more):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     task, project = argv[0], Project(argv[1])
-    s, ensure = project.settings, get_ensure()
+    s, ensure = project.settings, models.ensure
     if task == 'text':
         from . import text
         t0 = time.time()
