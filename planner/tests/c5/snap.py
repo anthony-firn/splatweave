@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """The c5 run as its weave saw it when each clip started, for replaying the planner (read only on c5).
 
-The method is the cross agent's snapshot replayer (2026-12-07): for a moment of the run, the clips finished before it
-(their judge record's time, else done.json's), their '~' marks as they stood then, the judge's record up to it, and
-pool/ as empty files with the pictures' times (a view's latest event before the moment a make: a finished clip made
-it, or a snap moved it there; not a drop: dropped/VIEW-*.png, its change time). The lattice, cameras and other notes
-are the run's latest (they moved a little during the day: an approximation, the same for both planners).
+For a moment of the run: the clips finished before it (their judge record's time, else done.json's), their '~' marks as
+they stood then, the judge's record up to it, and pool/ as empty files with the pictures' times (a view's latest event
+before the moment a make: a finished clip made it, or a snap moved it there; not a drop: dropped/VIEW-*.png, its change
+time). The lattice, cameras and other notes are the run's latest (they moved a little during the day: an approximation,
+the same for both planners).
 
 A clip started when its vace-manifest.json was written (the weave log says "in the video model" 2-3 s later).
 One snapshot per clip start (named after the clip) and one for now ('now'), each with its own orbit/ and grown/.

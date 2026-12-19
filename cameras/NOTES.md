@@ -6,7 +6,7 @@ On c5's 574 frames: all frames register, reprojection error at most 1.6 px, hidd
 median rotation error of at most 0.1°, and the views' camera move against c5's cameras within c5's own re-solve
 repeatability.
 
-**The move gate changed on 2026-12-07 (coordinator).** The plan first set it at median ≤ .6%, p90 ≤ 3.5%. That was
+**The move gate changed on 2026-12-07.** The plan first set it at median ≤ .6%, p90 ≤ 3.5%. That was
 tighter than c5's own repeatability. When c5 re-solved these same 574 frames with pycolmap (resolve.jsonl,
 2026-12-07T20:06:34), its views moved by a median of 1.2% and a p90 of 2.79% against its own cameras. The gate is now
 "within c5's own re-solve repeatability": our median and p90 must each be at most that re-solve's figures. The p90 is
@@ -130,7 +130,7 @@ driver only, as phase 0's probe runs it.
   and 0.43 s natively on one thread.
 - **Memory.** SwiftShader's buffers sit in Chrome's GPU process (336 MB at the peak). The whole browser peaked at
   905 MB.
-- **Real GPUs.** The GPU timing waits for the coordinator's release. A real GPU may fuse multiply-adds, which changes
+- **Real GPUs.** The GPU timing waits until the card is free. A real GPU may fuse multiply-adds, which changes
   the last bits; the parity gate stays the test.
 - **Mask before describing.** The job carries the mask over its box, widened by a pixel. The GPU keeps a refined
   keypoint only if its pixel is on that widened mask. The exact test still runs in `finish`, so rounding on the GPU
@@ -185,7 +185,7 @@ was nvidia / ampere.
     - by .01 px: centres 1.33%, rotations .034°, focals .11%.
   - The GPU's difference is about that size, so the gate was changed (next section).
 
-### Finding the card from headless Chrome (for every lane)
+### Finding the card from headless Chrome
 
 Chrome for Testing 156 with only `--enable-unsafe-webgpu --enable-features=Vulkan --use-angle=vulkan
 --disable-vulkan-surface` (and Vulkan limited to the NVIDIA driver) gave this page **no adapter** on 2026-12-08 07:3x.
@@ -193,7 +193,7 @@ Adding **`--ignore-gpu-blocklist --use-webgpu-power-preference=default-high-perf
 07:40, first time. Without the first, Chrome's blocklist can turn WebGPU off for the driver; the second makes the
 high-performance adapter the default.
 
-From the 574-frame run on, `browser_check.py --backend nvidia` follows the platform lane's whole recipe
+From the 574-frame run on, `browser_check.py --backend nvidia` follows the platform's whole recipe
 (`platform/NOTES.md`, "the launch recipe"): those six flags plus `--enable-logging=stderr --v=0`, `vulkaninfo
 --summary` in the same environment just before the launch, and the pages ask for the adapter up to 4 times, 3 s apart
 (`gpusift.js` `askAdapter`), recording the attempts. The adapter must still be the card.
@@ -269,7 +269,7 @@ only.
 
 ### All 574 frames on the GPU (2026-12-08 08:25)
 
-One queue job, threaded page (4 workers, batch 4), Chrome for Testing 156 with the platform lane's whole recipe. The
+One queue job, threaded page (4 workers, batch 4), Chrome for Testing 156 with the platform's whole recipe. The
 page needed 2 adapter requests (3.2 s); the worker got the card on the first. The page made the features on the card
 only (`--no-check`) and sent them to the folder (`--save-features`). After the job, `c5 parity`, `c5 solve` and
 `c5 place` ran natively on them and on the CPU's features from the same pictures. The native answer and its 5 jitter

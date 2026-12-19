@@ -46,7 +46,7 @@ Give every `var` declared inside a loop an explicit initializer (`var s = array<
 `var s: array<vec4f, 4>;`). On SwiftShader in Chrome 156, a `var` without an initializer was not zeroed again on each
 iteration: it kept the previous iteration's values, and attention came out wrong (relative error 1.5).
 
-### GPU job rules (every lane)
+### GPU job rules
 
 One `gq` job that gives up when the weave wants the card or memory is short, holding the browser lock:
 

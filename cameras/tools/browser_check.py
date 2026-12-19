@@ -13,7 +13,7 @@ With --gpu the page makes the features on WebGPU (gpusift.js) on SwiftShader, th
 runs it), and also on the CPU, and the test is their parity (GPU_PARITY) and the solve on the GPU's features against
 native on the CPU's: within the native solve's own repeatability, the worst of its solves on features changed as the
 GPU changes them (PERTURB; native-perturb-SEED.json beside native.json, made with it). With --backend nvidia (the GPU, through the queue: `gq ...`) it runs Chrome for
-Testing 156 with Vulkan on the NVIDIA driver only, as the platform lane found works, checks the adapter is the card,
+Testing 156 with Vulkan on the NVIDIA driver only (platform/NOTES.md's recipe), checks the adapter is the card,
 and samples the card's temperature and clocks (nvidia-smi queries only) through the run. It gives way: exit 75 when
 the GPU is wanted (--yield-file appears), or at the start when under 4 GB is available or the browser or build lock is
 held, so it never holds the GPU while waiting. --native-only makes a folder's native answers and stops (before
@@ -50,7 +50,7 @@ GPU_ENV = {"VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/lvp_icd.json", "VK_DRIVE
 # The card (platform/tools/probe_run.py, docs/text-to-gaussian-plan.md: stable 151 headless shows no NVIDIA adapter here;
 # Chrome for Testing 156 does, with these flags and Vulkan limited to the NVIDIA driver)
 NV_CHROME = Path.home() / ".cache/ms-playwright/chromium-1248/chrome-linux64/chrome"
-# The platform lane's whole recipe (platform/NOTES.md, "the launch recipe"): its flags (without the two after
+# The platform's whole recipe (platform/NOTES.md, "the launch recipe"): its flags (without the two after
 # --disable-vulkan-surface, 156 gave this page no adapter), Chrome's logging on, `vulkaninfo --summary` in the same
 # environment just before the launch, and the pages ask for the adapter up to 4 times 3 s apart (gpusift.js askAdapter)
 NV_FLAGS = ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--use-angle=vulkan", "--disable-vulkan-surface",

@@ -6,7 +6,7 @@ CPU), against the goldens of nets/goldens.py.
 
   tools/web_test.py --backend gpu --repeat 5 MODEL ...
                                      the NVIDIA card, through the GPU queue (tmp/gq ...): Chrome for Testing 156 with the
-                                     platform lane's flags and Vulkan on the NVIDIA driver only (stable 151 headless shows
+                                     platform's flags and Vulkan on the NVIDIA driver only (stable 151 headless shows
                                      no NVIDIA adapter here); first and warm times, the card sampled every second
 
 Pass marks (plan, phase 5): mask IoU >= .995 (u2net), feature cosine >= .999 (dinov2), depth r >= .999, LPIPS within
@@ -46,12 +46,12 @@ ENV = {'VK_ICD_FILENAMES': '/usr/share/vulkan/icd.d/lvp_icd.json', 'VK_DRIVER_FI
 QUIET = FLAGS[4:]
 NV_ICD = '/usr/share/vulkan/icd.d/nvidia_icd.json'
 CFT = Path.home() / '.cache/ms-playwright/chromium-1248/chrome-linux64/chrome'  # Chrome for Testing 156
-# the platform lane's recipe (platform/NOTES.md): its flags, Vulkan limited to the NVIDIA driver, vulkaninfo just before
+# the platform's recipe (platform/NOTES.md): its flags, Vulkan limited to the NVIDIA driver, vulkaninfo just before
 # Chrome starts, the adapter asked for up to 4 times 3 s apart (web/test.js), nothing timed on another adapter
 NV_FLAGS = ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-angle=vulkan', '--disable-vulkan-surface',
             '--ignore-gpu-blocklist', '--use-webgpu-power-preference=default-high-performance', '--enable-logging=stderr', '--v=0'] + QUIET
-# (2026-12-08: the platform and camera lanes reached the card with these, vulkaninfo run first; without the logging
-# flags and vulkaninfo, CfT 156 showed no adapter at 07:09 and 07:40. Which of the two matters is the platform lane's question.)
+# (2026-12-08: the platform and camera checks reached the card with these, vulkaninfo run first; without the logging
+# flags and vulkaninfo, CfT 156 showed no adapter at 07:09 and 07:40. Which of the two matters is still open.)
 NV_ENV = {'VK_ICD_FILENAMES': NV_ICD, 'VK_DRIVER_FILES': NV_ICD}
 GIVE_WAY = 75
 TMP = Path(os.environ.get('SW_TMP', '/tmp/splatweave'))

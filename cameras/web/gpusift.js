@@ -633,7 +633,7 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
 const MATH_USERS = new Set(["gradient", "detect", "orient", "describe"]);
 
 /// The adapter, asked for up to 4 times 3 s apart (null can mean the GPU process is still starting; the platform
-/// lane's recipe, platform/NOTES.md). -> { adapter (or null), asked: { attempts, ms } }
+/// recipe, platform/NOTES.md). -> { adapter (or null), asked: { attempts, ms } }
 export async function askAdapter() {
   if (!navigator.gpu) return { adapter: null, asked: null };
   let adapter = null, attempts = 0;

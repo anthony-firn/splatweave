@@ -1,4 +1,4 @@
-//! Where a run is kept. The platform lane's OPFS project store (platform/web/store.js) is the browser's: a project
+//! Where a run is kept. The platform's OPFS project store (platform/web/store.js) is the browser's: a project
 //! folder with events.jsonl (the truth: one complete line commits an event; a torn last line was never committed and
 //! is cut off on opening), state.json (a snapshot every few events: {events, state}), and files written atomically.
 //! `Store` is that interface for Rust; `MemStore` keeps it in memory (tests, and a page without OPFS), and `Project`

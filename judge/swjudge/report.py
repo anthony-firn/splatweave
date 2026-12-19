@@ -29,8 +29,8 @@ REAR_DEG = 60.
 # keeps whose keep verdict is in dispute (evidence outside the judge's labels): counted apart, not as false set-asides
 DISPUTED = {
     'grow-042/v295': "its outline is 0.874 of the width of the hull carved from the other kept views (run median 0.952, "
-                     "p10 0.923: the cross agent's keepcheck), the end of the drifting chain v303 -> v316 -> v295",
-    'grow-006/v306': "drift 0.66 is the LPIPS path of the clip's last frame; its shape is usual (keepcheck width 0.950, "
+                     "p10 0.923: a width check of the kept views made during the run), the end of the drifting chain v303 -> v316 -> v295",
+    'grow-006/v306': "drift 0.66 is the LPIPS path of the clip's last frame; its shape is usual (width check 0.950, "
                      "height 0.918 against medians 0.952, 0.926) and it is the keep most like its neighbours (unlike -0.072): "
                      "drift measures how far the view is down its clip, not an error seen in it",
 }

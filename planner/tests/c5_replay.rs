@@ -1,11 +1,12 @@
 //! Phase 2's parity test: c5's planner (car_weave) and this port make the same next clip at every step of c5's run.
 //!
 //! The steps are snapshots of c5's records as they stood when each clip started (tests/c5/snap.py builds them from
-//! $SPLATWEAVE_C5, read only), each with car_weave's own choice beside it (tests/c5/reference.py: `ref.json` for the
-//! live car_weave d9d28031 with the yield planner off and on, `ref-orig.json` for 55d156a4, before the ring-retry fix,
-//! and `ref-noarms.json`, `ref-plain.json`, `ref-flat.json` for c5's settings without the arms; without the arms, level,
-//! ring and refinement (the fit's marks drive repairs); and also without the cross angle and ONCE, so that repairs,
-//! cross-linking and growing by the usual order are exercised as well as the arms, rows, ring and refinement).
+//! $SPLATWEAVE_C5, read only), each with car_weave's own choice beside it (written with c5's planner, which is not in
+//! this repository: `ref.json` for the live car_weave d9d28031 with the yield planner off and on, `ref-orig.json` for
+//! 55d156a4, before the ring-retry fix, and `ref-noarms.json`, `ref-plain.json`, `ref-flat.json` for c5's settings
+//! without the arms; without the arms, level, ring and refinement (the fit's marks drive repairs); and also without
+//! the cross angle and ONCE, so that repairs, cross-linking and growing by the usual order are exercised as well as
+//! the arms, rows, ring and refinement).
 //! Beside the choice, the planner's state and each chooser's own answer are compared (`components`).
 //! The snapshots hold c5 records, so they live outside the repository: $SPLATWEAVE_C5_SNAPS, one folder or several
 //! joined like PATH (e.g. snap.py's and fill.py's, whose filled states reach the cross-linking walk and the last resort,

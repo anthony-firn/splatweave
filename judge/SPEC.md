@@ -173,8 +173,8 @@ No threshold is about one object. The default (`general`) learns each threshold 
   rear window, a long cabin, framing off), has drift 0.634: over the c5 preset (0.599), under the general prior (0.8);
   its shape and likeness are usual (outside 0.019, unlike 0.009; narrow 0.054, off).
 - Disputed keeps: v295 (grow-042), set aside for its roof outside the hull, is ~9% narrower than the other kept views'
-  hull (keepcheck 0.874 against a run median 0.952): probably a right catch. v306 (grow-006), set aside by drift 0.66 in
-  leave-one-clip-out, has a usual shape (keepcheck 0.950, height 0.918) and is the keep most like its neighbours: drift
+  hull (width check 0.874 against a run median 0.952): probably a right catch. v306 (grow-006), set aside by drift 0.66 in
+  leave-one-clip-out, has a usual shape (width check 0.950, height 0.918) and is the keep most like its neighbours: drift
   there measures distance down the clip, not an error.
 - A view drawn from the wrong angle but consistent with itself (cross-010) passes stages 2-4; placement (stage 1,
   the camera crate) must catch it.
@@ -212,7 +212,7 @@ No threshold is about one object. The default (`general`) learns each threshold 
   depth 112, LPIPS 128 x 72) against the goldens: mask IoU >= .995, feature cosine >= .999, depth r >= .999, LPIPS
   within 1e-3; plus every op once on awkward sizes (`nets/opcheck.py`, within 1e-4). Full sizes (`goldens.py --full`)
   pass on SwiftShader too (U²-Net 320: 100 s, DINOv2 336: 89 s, depth 518: 299 s, LPIPS 640 x 360: 8 s).
-- **GPU** (`--backend gpu`, 2026-12-08 08:19, one `gq` job): the platform lane's recipe (`platform/NOTES.md`: Chrome
+- **GPU** (`--backend gpu`, 2026-12-08 08:19, one `gq` job): the platform's recipe (`platform/NOTES.md`: Chrome
   for Testing 156, Vulkan on the NVIDIA driver only, its flags, vulkaninfo first, the adapter asked up to 4 times),
   nvidia/ampere, float32. Every network within the same marks against the goldens and against SwiftShader's outputs
   (9/9). Card 75-80 C, SM median 1,410 MHz, at most 34.8 W (the power cap, as c5's clips).

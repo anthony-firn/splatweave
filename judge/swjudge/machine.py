@@ -1,4 +1,4 @@
-"""Machine rules for heavy steps (lane rules): at least 4 GB available, one at a time under a lock file."""
+"""Machine rules for heavy steps: at least 4 GB available, one at a time under a lock file."""
 import contextlib
 import fcntl
 import os

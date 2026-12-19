@@ -414,7 +414,7 @@ So global likeness alone is not a judge. c5's best signals were geometric and fi
 | Judge | Loses Claude's semantic look; gains neighbor comparison at the rear. Expect more subtle redraws kept until the first fit. |
 | Fit | Same terms on Brush; expected within noise (phase 6 gate: held-out LPIPS within .005). |
 | Viewer | Same SH 3 color as c5's signed-off page. |
-| Autonomy | Loses the owner's and agents' mid-run fixes. Yield is below c5's until the yield planner proves out. |
+| Autonomy | Loses the owner's mid-run fixes. Yield is below c5's until the yield planner proves out. |
 
 ## 4. Hardware floor
 
@@ -583,7 +583,7 @@ Marks:
 | 7 | **Wan VACE on WebGPU:** umT5 streamed, then 1.3B (smaller, quick goldens), then 14B streamed from OPFS; LoRA; 3D VAE tiled. | Per kernel against goldens. One DiT block rel. error ≤ 1e-2. A full 1.3B clip within ~2/255 mean of native (as c5's streaming proof). 14B: one step against native, then one clip; seconds a step and peak memory against the probe. | [GPU], the longest phase |
 | 8 | **Hero:** FLUX.2 klein 4B port (Qwen3-4B encoder, transformer, VAE) and the Wan single frame; prompt checks and seed pick. | Goldens against diffusers. 20 object prompts × 4 seeds: share passing the automatic checks, plus the owner's look at a sheet. The default is chosen by this test. | [GPU] after 7 (shared kernels) |
 | 9 | **Orchestrator:** the loop, stop conditions, failure handling, budget. | End to end on SwiftShader with a **stub video model** (renders a procedural object from the asked cameras, plus noise and drift as the planner's toy model does): reaches the coverage stop and survives reloads. | [CPU ∥], with the stub |
-| 10 | **make/ page integration** (the other agent's page), live preview, export, headers. | The existing page-test style: desktop and phone, CSP, Bunny rule, check_site. | [CPU ∥] |
+| 10 | **make/ page integration**, live preview, export, headers. | The existing page-test style: desktop and phone, CSP, Bunny rule, check_site. | [CPU ∥] |
 | 11 | **Two real objects end to end** on this machine: "a race car" and one non-car object. Apache hero; nothing published. | Time and GPU-hours against section 5.4. Held-out LPIPS and coverage against c5. The judge re-validated on Apache-hero data. Owner's look. | [GPU], days |
 
 **Parallel now:** 1, 2, 3, 4, 9 and 10 (plus the logic half of 5), within the RAM limit.
