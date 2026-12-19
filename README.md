@@ -20,7 +20,7 @@ agree, and 3D Gaussians are fitted to those views.
 | `planner/` | The camera network: cameras over a sphere, the links between them and the order the clips are made in. |
 | `cameras/` | Cameras without COLMAP: SIFT, matching, placement onto known frames and a joint re-solve with focal priors, natively and as WebAssembly. Its test gates are in `NOTES.md`. |
 | `judge/` | The local judge that decides, after every clip, which new views the fit may learn from. `SPEC.md` is the specification; `swjudge/` is the Python reference. |
-| `platform/` | Browser groundwork for running the method on a visitor's graphics card: WebGPU probes, kernels and timings (`results/`), and how headless Chrome was made to reach the GPU (`NOTES.md`). |
+| `platform/` | Browser groundwork for running the method on a visitor's graphics card: WebGPU probes, kernels and the scripts that time them (their results are not committed), and how headless Chrome was made to reach the GPU (`NOTES.md`). |
 
 GitHub Actions (`.github/workflows/tests.yml`) runs the tests that need no GPU, no model download and no private data,
 on pushes to main and on pull requests: `cargo test` in `cameras/`, `planner/` and `trainer/` (the planner's c5 replay
@@ -32,7 +32,8 @@ has no tests in this repository: its end-to-end test belongs to the website ([DE
 
 ## The viewer
 
-`viewer/web/` is the whole page; it needs no build ([live](https://www.evolvetech.dev/play/splatweave/viewer/)).
+`viewer/web/` needs no build, but it loads the website's shared theme script, stylesheets, icon and font from
+`/assets/`, which are not in this repository ([live](https://www.evolvetech.dev/play/splatweave/viewer/)).
 
 ```
 node viewer/tools/sample_ply.mjs all --out samples/        # the samples as PLY files (--degree 3, --density N)
@@ -43,7 +44,8 @@ The headless Chrome tests run against a website checkout: see [DEPLOY.md](DEPLOY
 
 ## The maker
 
-`maker/web/` is the whole page; it needs no build ([live](https://www.evolvetech.dev/play/splatweave/make/)).
+`maker/web/` needs no build, but like the viewer it loads the website's shared assets from `/assets/`
+([live](https://www.evolvetech.dev/play/splatweave/make/)).
 Publishing it and its end-to-end test are in [DEPLOY.md](DEPLOY.md).
 
 It is a static world model: from one photo it builds a persistent 3D object as Gaussians, the same from every side. It
@@ -62,10 +64,11 @@ through public Nostr relays, and the photo and the result go directly between th
 Everything it makes says it is AI-generated, inside the file. Every picture is a PNG with Content Credentials
 (`credentials.js`: a C2PA v2 manifest with the provider, the system and its version, the time, a unique ID, created or
 altered, and the IPTC `trainedAlgorithmicMedia` source type) and a 64-bit watermark in its pixels (`watermark.js`, no
-model) that survives metadata stripping; in tests it survives JPEG at quality 50 to 95 and WebP at 80; not resizing,
-cropping or WebP at 60. Each .ply has the same fields as header comments and a signed `.c2pa.json` sidecar. The
-manifests are signed with a key made in the browser for the session, so C2PA readers (c2pa-rs 0.92.4 reads them as
-Valid) report the signer as untrusted. The page's "Check a file" reads all of it on the device.
+model) that survives metadata stripping; in the website's end-to-end test (`tools/test_splatweave_browser.py`, not in
+this repository) it survives JPEG at quality 50 to 95 and WebP at 80; not resizing, cropping or WebP at 60. Each .ply
+has the same fields as header comments and a signed `.c2pa.json` sidecar. The manifests are signed with a key made in
+the browser for the session, so C2PA readers report the signer as untrusted (c2pa-rs 0.92.4 read them as Valid; that
+check is not in this repository). The page's "Check a file" reads all of it on the device.
 
 ### California AI Transparency Act: if you reuse the maker
 
