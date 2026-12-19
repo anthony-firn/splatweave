@@ -1,0 +1,53 @@
+name: Tests
+# The tests that need no GPU, no model download and no private research data. The browser, GPU and research-run
+# checks are run by hand (see the README).
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+# One run per pull request: a new push cancels the older run. Pushes to main never cancel.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Packages, hash-checked (.github/requirements-ci.txt)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --require-hashes --no-deps --only-binary :all: -r .github/requirements-ci.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Runner (standard library only)
+        working-directory: runner
+        run: python -m unittest discover -v -s tests
+      - name: Runner pipeline, CPU checks (the ones that need torch skip themselves)
+        working-directory: runner
+        run: python -m unittest -v splatweave.pipeline.tests.test_pipeline
+      - name: Viewer file reader (Node and numpy)
+        run: python viewer/test_formats.py
+      - name: Judge rule and geometry (synthetic numbers only), and the folder checks shared with the GPU job scripts
+        working-directory: judge
+        run: python -m pytest -v -rs tests/test_rule.py tests/test_geometry.py tests/test_own_folder.py
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [cameras, planner, trainer]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust 1.91.1
+        run: rustup toolchain install 1.91.1 --profile minimal --no-self-update
+      - name: cargo test (the c5 replay is ignored: it needs private snapshots)
+        working-directory: ${{ matrix.crate }}
+        run: cargo +1.91.1 test --locked

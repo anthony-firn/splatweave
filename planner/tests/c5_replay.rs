@@ -10,7 +10,8 @@
 //! Beside the choice, the planner's state and each chooser's own answer are compared (`components`).
 //! The snapshots hold c5 records, so they live outside the repository: $SPLATWEAVE_C5_SNAPS, one folder or several
 //! joined like PATH (e.g. snap.py's and fill.py's, whose filled states reach the cross-linking walk and the last resort,
-//! which c5's run never did). Without it the test says so and passes (a machine without c5).
+//! which c5's run never did). So the test is ignored by a plain `cargo test` (a machine without c5): run it with
+//! `SPLATWEAVE_C5_SNAPS=... cargo test --test c5_replay -- --ignored`, which fails if the variable names no snapshots.
 //!
 //! Known differences, with their cause, are listed in KNOWN; anything else fails.
 
@@ -49,12 +50,10 @@ fn read(p: &Path) -> Json {
 const KNOWN: &[(&str, &str, &str)] = &[];
 
 #[test]
+#[ignore = "needs c5's snapshots, which are not in this repository (SPLATWEAVE_C5_SNAPS)"]
 fn same_next_clip_as_car_weave() {
     let dirs = snaps();
-    if dirs.is_empty() {
-        eprintln!("SPLATWEAVE_C5_SNAPS is not set (or has no index.json): the c5 replay is skipped");
-        return;
-    }
+    assert!(!dirs.is_empty(), "SPLATWEAVE_C5_SNAPS is not set, or none of its folders has an index.json");
     let (mut same, mut known, mut differ) = (0, 0, Vec::new());
     let mut by_count: std::collections::BTreeMap<String, usize> = Default::default();
     for (dir, s) in dirs.iter().flat_map(|d| read(&d.join("index.json")).get("snapshots").unwrap().arr().to_vec().into_iter().map(move |s| (d.clone(), s))) {

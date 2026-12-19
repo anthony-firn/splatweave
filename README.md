@@ -22,7 +22,13 @@ agree, and 3D Gaussians are fitted to those views.
 | `judge/` | The local judge that decides, after every clip, which new views the fit may learn from. `SPEC.md` is the specification; `swjudge/` is the Python reference. |
 | `platform/` | Browser groundwork for running the method on a visitor's graphics card: WebGPU probes, kernels and timings (`results/`), and how headless Chrome was made to reach the GPU (`NOTES.md`). |
 
-Each folder has its own tests.
+GitHub Actions (`.github/workflows/tests.yml`) runs the tests that need no GPU, no model download and no private data,
+on pushes to main and on pull requests: `cargo test` in `cameras/`, `planner/` and `trainer/` (the planner's c5 replay
+is ignored there: it needs snapshots of a private run); the runner's own tests and the pipeline's CPU checks (the ones
+that need torch skip themselves there, and the log lists them); the viewer's file reader; and the judge's rule and
+geometry tests, with the checks on the folder of locks and signals. The browser, GPU and research-run checks in those
+folders are run by hand. `maker/`
+has no tests in this repository: its end-to-end test belongs to the website ([DEPLOY.md](DEPLOY.md)).
 
 ## The viewer
 

@@ -1,9 +1,11 @@
 """CPU checks of the pipeline: geometry, the camera network, files, the prompt, LoRA parsing, the camera fit.
 
   cd runner && python -m unittest splatweave.pipeline.tests.test_pipeline        (about a minute; no GPU, no weights)
+Without torch (or trimesh, diffusers) installed, the tests that need them are skipped.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import math
 import random
@@ -16,6 +18,9 @@ import numpy as np
 
 from splatweave.pipeline import export, geom, net, text
 from splatweave.pipeline.project import Project
+
+TORCH = importlib.util.find_spec('torch') is not None
+needs_torch = unittest.skipUnless(TORCH, 'needs torch')
 
 
 def sphere_points(n=200000, r=1.):
@@ -45,6 +50,7 @@ class Geometry(unittest.TestCase):
         self.assertAlmostEqual((u.max() + u.min()) / 2, 416., delta=1.)
         self.assertAlmostEqual(float(np.linalg.norm(pose[:3, 3])), geom.RADIUS)
 
+    @needs_torch
     def test_renderer_sphere(self):
         R = geom.PointRenderer(sphere_points(400000))
         d = 4.
@@ -59,6 +65,7 @@ class Geometry(unittest.TestCase):
         g = geom.depth_picture(depth)
         self.assertGreater(int(g[120, 160, 0]), int(g[120, 160 + int(r_px * .8), 0]))  # (nearer is brighter)
 
+    @unittest.skipUnless(TORCH and importlib.util.find_spec('trimesh'), 'needs torch and trimesh')
     def test_find_root(self):
         import trimesh
         mesh = trimesh.util.concatenate([trimesh.creation.box((2., 1., .8)), trimesh.creation.icosphere(radius=.45).apply_translation([.8, .6, 0.])])
@@ -234,6 +241,7 @@ class Projects(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 Project(Path(d) / 'other').create(None, None)
 
+    @needs_torch
     def test_no_guide_shape(self):
         from PIL import Image
 
@@ -258,6 +266,7 @@ class Projects(unittest.TestCase):
             self.assertEqual(len([v for v in n.names if v != 'root']), 60)
 
 
+@unittest.skipUnless(TORCH and importlib.util.find_spec('diffusers'), 'needs torch and diffusers')
 class Lora(unittest.TestCase):
     def test_keys_and_merge(self):
         import torch
@@ -277,6 +286,7 @@ class Lora(unittest.TestCase):
             self.assertTrue(torch.allclose(merged, .5 * (2. / rank) * up @ down, atol=1e-5))
 
 
+@needs_torch
 class Fit(unittest.TestCase):
     def test_ssim_and_rotation(self):
         import torch
