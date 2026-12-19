@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 import struct
 import tempfile
 import unittest
@@ -183,6 +184,43 @@ class Projects(unittest.TestCase):
             p.set(quality='fast')
             self.assertEqual(p.settings['width'], 832)
 
+
+    def test_picture_formats(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            for i, fmt in enumerate(('PNG', 'JPEG', 'WEBP')):
+                pic = Path(d) / f'p{i}'  # (no extension: the format is found from the file itself)
+                Image.new('RGB', (32, 24), (10, 200, 10)).save(pic, fmt)
+                p = Project(Path(d) / f'ok{i}')
+                p.create(pic, None)
+                with Image.open(p.input / 'picture.png') as im:
+                    self.assertEqual(im.size, (32, 24))
+            for i, fmt in enumerate(('TIFF', 'BMP', 'GIF')):
+                pic = Path(d) / f'p.{fmt.lower()}'
+                Image.new('RGB', (32, 24), (10, 200, 10)).save(pic, fmt)
+                with self.assertRaises(SystemExit) as e:
+                    Project(Path(d) / f'no{i}').create(pic, 'a thing')
+                self.assertIn('PNG, JPEG or WebP', str(e.exception))
+                self.assertFalse((Path(d) / f'no{i}').exists())  # (refused before anything is written)
+            mpo = Path(d) / 'p.mpo'  # (opens as a JPEG file, holds several pictures)
+            Image.new('RGB', (32, 24)).save(mpo, 'MPO', save_all=True, append_images=[Image.new('RGB', (32, 24), (9, 9, 9))])
+            with self.assertRaises(SystemExit) as e:
+                Project(Path(d) / 'mpo').create(mpo, None)
+            self.assertIn('not MPO', str(e.exception))
+            self.assertFalse((Path(d) / 'mpo').exists())
+
+    def test_broken_picture_leaves_nothing(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            whole, cut = Path(d) / 'whole.png', Path(d) / 'cut.png'
+            Image.frombytes('RGB', (64, 48), random.Random(0).randbytes(64 * 48 * 3)).save(whole)
+            cut.write_bytes(whole.read_bytes()[:len(whole.read_bytes()) // 2])
+            with self.assertRaises(SystemExit) as e:
+                Project(Path(d) / 'proj').create(cut, None)
+            self.assertIn('could not be read', str(e.exception))
+            self.assertFalse((Path(d) / 'proj').exists())  # (so the name stays free)
+            Project(Path(d) / 'proj').create(whole, None)
+            self.assertTrue((Path(d) / 'proj' / 'project.json').exists())
 
     def test_from_text(self):
         with tempfile.TemporaryDirectory() as d:

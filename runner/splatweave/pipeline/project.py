@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 
 STAGES = ('text', 'hero', 'cutout', 'shape', 'root', 'plan', 'weave', 'fit', 'export')
+PICTURE_FORMATS = ('PNG', 'JPEG', 'WEBP')  # the picture a project starts from: what the UI accepts too (server.magic_type)
 
 # Both presets use the same open models (Wan 2.1 VACE 14B, streamed). Measured on a 6 GB laptop card (RTX 3050):
 # fast about 5 min a clip, full about 81 min a clip (20 guided steps are clearly sharper than the 4-step shortcut).
@@ -72,16 +73,29 @@ class Project:
 
     def create(self, image=None, describe=None, **settings):
         """from a picture (and maybe a few words on what it is), or from the words alone: the picture is then drawn first"""
-        from PIL import Image
+        from PIL import Image, UnidentifiedImageError
         if image is None and not describe:
             raise SystemExit('give a picture (--image) or say what the object is (--prompt)')
+        picture = None
+        if image is not None:
+            # (only the decoders the UI accepts, so no other file format reaches Pillow; read in full before anything is
+            # written, so a broken picture leaves no half-made project behind)
+            try:
+                with Image.open(image, formats=PICTURE_FORMATS) as im:
+                    if im.format not in PICTURE_FORMATS:  # (a JPEG decoder may hand back an MPO: several pictures)
+                        raise SystemExit(f'{image}: the picture must be PNG, JPEG or WebP, not {im.format}')
+                    picture = im.convert('RGBA')
+            except UnidentifiedImageError:
+                raise SystemExit(f'{image}: the picture must be PNG, JPEG or WebP') from None
+            except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as e:
+                raise SystemExit(f'{image}: the picture could not be read ({e})') from None
         self.root.mkdir(parents=True, exist_ok=True)
         if (self.root / 'project.json').exists():
             raise SystemExit(f'{self.root} is a project already')
         for d in (self.input, self.work, self.out):
             d.mkdir(exist_ok=True)
-        if image is not None:
-            Image.open(image).convert('RGBA').save(self.input / 'picture.png')  # (decoded and written again: no file is copied as it is)
+        if picture is not None:
+            picture.save(self.input / 'picture.png')  # (decoded and written again: no file is copied as it is)
         own = {k: v for k, v in settings.items() if v is not None}
         if describe:
             own['describe'] = ' '.join(str(describe).split())[:300]
