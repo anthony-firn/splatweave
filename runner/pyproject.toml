@@ -14,23 +14,24 @@ requires-python = ">=3.10,<3.13"
 dependencies = []
 
 [project.optional-dependencies]
-# Direct pins: the versions the pipeline runs with on a 6 GB laptop card. On Linux x86_64, PyPI's torch 2.6.0 is the
-# CUDA 12.4 build (NVIDIA driver 525.60 or newer).
+# Direct pins: the versions the pipeline runs with on a 6 GB laptop card, except those raised for security advisories
+# (listed in requirements/linux-cu124.txt). On Linux x86_64, PyPI's torch 2.6.0 is the CUDA 12.4 build (NVIDIA driver
+# 525.60 or newer). The extra needs Python 3.11 or newer, as several of these packages do.
 gpu = [
   "torch==2.6.0",
   "gsplat==1.5.3",
   "ninja==1.13.2",
-  "diffusers==0.35.2",
+  "diffusers==0.38.0",
   "transformers==4.57.3",
-  "accelerate==1.10.1",
-  "safetensors==0.7.0",
+  "accelerate==1.15.0",
+  "safetensors==0.8.0",
   "sentencepiece==0.2.1",
   "ftfy==6.3.1",
   "gguf==0.19.0",
-  "numpy==1.26.4",
-  "pillow==11.3.0",
+  "numpy==2.3.5",
+  "pillow==13.0.0",
   "huggingface-hub==0.36.0",
-  "rembg==2.0.69",
+  "rembg==2.0.86",
   "onnxruntime==1.32.0",
   "scipy==1.17.1",
   "scikit-image==0.26.0",
