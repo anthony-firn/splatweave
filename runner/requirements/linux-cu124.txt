@@ -7,6 +7,13 @@
 # builds need CUDA 12.6 or newer. Its open advisories concern untrusted checkpoints (weights_only=True included) and
 # some operators. The pipeline's one torch.load reads the resume.pt it wrote in the project's work/ folder: run only
 # project folders you made.
+# transformers stays at 4.57.3: 5.10.x fails to import its models on torch 2.6.0 (it uses torch.float8_e8m0fnu, which
+# 2.6.0 lacks); 5.12.1 is the candidate and needs a regenerated lock and a GPU run. Its open advisories
+# (GHSA-x9r9-c232-4q39, GHSA-xrqw-3rrv-vx5w, GHSA-fgcw-684q-jj6r, GHSA-29pf-2h5f-8g72, GHSA-69w3-r845-3855) need a
+# hostile model repository or config, or code the pipeline does not call (custom generate code, save_pretrained,
+# LightGlue, Trainer). From transformers the pipeline loads only the UMT5 encoder and its tokenizer, from local
+# folders whose files are checked against pinned SHA-256 sums, with local_files_only=True and HF_HUB_OFFLINE=1 in the
+# GPU process.
 accelerate==1.15.0 \
     --hash=sha256:5654f8c5eaa0d4fa68b33e287a97765da6849bf6d51dcac874e73fbbddfb6134 \
     --hash=sha256:97eacca0b73e45cb867dbf8c5d5d4dc32219544300e0c8992c7334dc2ef33cec
