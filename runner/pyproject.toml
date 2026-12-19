@@ -8,7 +8,9 @@ name = "splatweave"
 version = "0.1.0"
 description = "A few words or one picture of any object in, 3D Gaussians out, with open models on your own NVIDIA GPU."
 license = "Apache-2.0"
-requires-python = ">=3.10,<3.13"
+# 3.11 is the floor of the GPU stack (numpy, scipy, scikit-image, onnxruntime, pillow, rembg), and pip can hold a
+# package to one floor only; install.sh brings its own Python 3.12, which is what the lock and the tests use.
+requires-python = ">=3.11,<3.13"
 # The UI, the doctor and the model downloads use the standard library only. The GPU stack is the `gpu` extra; the
 # exact, checksum-pinned set it resolves to on Linux is requirements/linux-cu124.txt (what install.sh installs).
 dependencies = []
@@ -16,7 +18,7 @@ dependencies = []
 [project.optional-dependencies]
 # Direct pins: the versions the pipeline runs with on a 6 GB laptop card, except those raised for security advisories
 # (listed in requirements/linux-cu124.txt). On Linux x86_64, PyPI's torch 2.6.0 is the CUDA 12.4 build (NVIDIA driver
-# 525.60 or newer). The extra needs Python 3.11 or newer, as several of these packages do.
+# 525.60 or newer).
 gpu = [
   "torch==2.6.0",
   "gsplat==1.5.3",
