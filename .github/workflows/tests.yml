@@ -48,6 +48,6 @@ jobs:
           persist-credentials: false
       - name: Rust 1.91.1
         run: rustup toolchain install 1.91.1 --profile minimal --no-self-update
-      - name: cargo test (the c5 replay is ignored: it needs private snapshots)
+      - name: "cargo test (the c5 replay is ignored: it needs private snapshots)"
         working-directory: ${{ matrix.crate }}
         run: cargo +1.91.1 test --locked
