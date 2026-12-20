@@ -2,8 +2,9 @@
 
 Every model the pipeline loads goes through `splatweave.models.ensure(id)`. This list is for the manifest
 (`splatweave/models.json`). Sizes and SHA-256 were read from the Hugging Face API at the revision given (LFS files) or
-computed from a local copy of that same revision (small files). All are ungated; the four defaults are Apache-2.0,
-the optional TripoSG is MIT.
+computed from a local copy of that same revision (small files). All are ungated; the four defaults are Apache-2.0.
+The optional TripoSG is restricted: its model card says MIT, but its NOTICE names code under RMBG's non-commercial
+licence and the Tencent Hunyuan community licences, so it needs `splatweave models get triposg --allow-restricted`.
 
 | id | what for | needed by |
 | --- | --- | --- |
@@ -71,7 +72,7 @@ the same video model from the text alone (VACE blocks not read). Measured on the
 1.6 min, 20.5 s a step, 2.35 GB at most on the card; a clean studio picture of the whole object.
 
 The optional image-to-3D model TripoSG (`triposg` in the manifest: VAST-AI/TripoSG @ 2c1c516d22d58db486a058d98d31bb6177344e06,
-MIT, 7.95 GB, not a default) is listed there with every file's size and SHA-256; the runner does not call it yet.
+restricted (see above), 7.95 GB, not a default) is listed there with every file's size and SHA-256; the runner does not call it yet.
 
 ## Guide shape model (optional)
 

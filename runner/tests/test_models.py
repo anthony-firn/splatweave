@@ -146,6 +146,8 @@ class Licences(unittest.TestCase):
             if m.get('default'):
                 self.assertIsNone(models.restricted(m), m['id'])
             self.assertNotRegex(json.dumps(m).lower(), r'\bcar\b')
+        # TripoSG's NOTICE names non-commercial (RMBG) and Tencent community-licence code: never usable without opt-in
+        self.assertIsNotNone(models.restricted(ms['triposg']))
 
     def test_manifest_validation(self):
         bad = [entry(files=[{'path': '../x', 'size': 1, 'sha256': SHA}]), entry(files=[{'path': '/etc/x', 'size': 1, 'sha256': SHA}]),

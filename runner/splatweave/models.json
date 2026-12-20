@@ -178,7 +178,11 @@
     "spdx": "mit",
     "name": "MIT License",
     "url": "https://github.com/VAST-AI-Research/TripoSG/blob/main/LICENSE",
-    "note": "The model card at this revision states MIT; the repository has no licence file, the code repository holds the MIT text. Bundles a DINOv2 image encoder (Meta, Apache-2.0)."
+    "note": "The model card at this revision states MIT; the repository has no licence file, the code repository holds the MIT text. Bundles a DINOv2 image encoder (Meta, Apache-2.0). Restricted: the code repository's NOTICE (https://github.com/VAST-AI-Research/TripoSG/blob/main/NOTICE) names parts under other licences, so it is not MIT-clean.",
+    "limits": [
+     "its NOTICE says it includes code from RMBG under the bria-rmbg-1.4 licence (non-commercial)",
+     "its NOTICE says it includes code derived from HunyuanDiT and FlashVDM under the Tencent Hunyuan community licences"
+    ]
    },
    "gated": false,
    "default": false,
